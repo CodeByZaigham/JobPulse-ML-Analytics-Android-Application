@@ -189,3 +189,77 @@ fun <T> ResultView(request: Request<T>, vm: PulseViewModel, show: @Composable (T
         Load.Waiting -> Note("No data available for this selection.")
     }
 }
+
+@Composable
+fun SearchBox(value: String, onChange: (String) -> Unit) {
+    OutlinedTextField(value, onChange, Modifier.fillMaxWidth(), singleLine = true,
+        placeholder = { Text("Search markets or codes",fontSize = 14.sp) },
+        leadingIcon = { Icon(Icons.Rounded.Search,null) },
+        trailingIcon = {
+            if (value.isNotEmpty()) IconButton({ onChange("") }) { Icon(Icons.Rounded.Close,"Clear search") }
+        }, shape = RoundedCornerShape(18.dp),
+        colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = C.surface,
+            focusedContainerColor = C.surface,unfocusedBorderColor = C.outlineVariant))
+}
+
+@Composable
+fun SelectField(label: String, selected: String, icon: ImageVector, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(C.surface)
+        .border(1.dp,C.outlineVariant,RoundedCornerShape(18.dp)).clickable(onClick = onClick)
+        .padding(13.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),verticalAlignment = Alignment.CenterVertically) {
+        Glyph(icon)
+        Column(Modifier.weight(1f)) {
+            Note(label)
+            Text(selected,fontWeight = semibold,lineHeight = 21.sp)
+        }
+        Icon(Icons.Rounded.ExpandMore,null)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MarketPicker(vm: PulseViewModel) {
+    val item = vm.market ?: return Note("No markets available.")
+    var open by remember { mutableStateOf(false) }
+    SelectField(item.kindLabel(),item.name,if (item.isProvince) Icons.Rounded.Place else Icons.Rounded.Work) { open = true }
+    if (open) ModalBottomSheet(onDismissRequest = { open = false },containerColor = C.background) {
+        var filter by remember { mutableStateOf("") }
+        Column(Modifier.padding(horizontal = 20.dp).fillMaxHeight(.8f),verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Title("Choose a market")
+            SearchBox(filter) { filter = it }
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                val entries = vm.data?.markets.orEmpty().filter { it.matches(filter) }
+                if (entries.isEmpty()) Note("No matching markets.")
+                entries.forEach { m ->
+                    Row(Modifier.fillMaxWidth().clickable { vm.pickMarket(m); open = false }.padding(vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Text(m.name,Modifier.weight(1f),fontWeight = semibold)
+                        Note(m.code(),C.primary)
+                        if (m == item) Icon(Icons.Rounded.Check,"Selected",tint = C.primary)
+                    }
+                    HorizontalDivider(color = C.outlineVariant)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ModelPicker(vm: PulseViewModel) {
+    val selected = vm.model ?: return Note("No forecasting models available.")
+    var open by remember { mutableStateOf(false) }
+    SelectField("Forecast model", selected.name, Icons.Rounded.AutoGraph) { open = true }
+    if (open) AlertDialog(onDismissRequest = { open = false },title = { Text("Forecast model") },
+        confirmButton = { TextButton({ open = false }) { Text("Close") } },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                vm.data?.models.orEmpty().forEach { model: Model ->
+                    Row(Modifier.fillMaxWidth().clickable { vm.pickModel(model); open = false }.padding(vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Text(model.name,Modifier.weight(1f))
+                        if (model == selected) Icon(Icons.Rounded.Check,"Selected",tint = C.primary)
+                    }
+                }
+            }
+        })
+}
