@@ -31,6 +31,7 @@ pages = {
     "Models and predictions": [
         page("models", "Model development", "model_training"),
         page("performance", "Test performance", "speed"),
+        page("forecasts", "Next-day forecasts", "event_upcoming"),
     ],
 }
 
