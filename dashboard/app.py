@@ -19,6 +19,7 @@ pages = {
     ],
     "Data preparation": [
         page("data_quality", "Data quality", "fact_check"),
+        page("cleaning", "Cleaning", "cleaning_services"),
     ],
 }
 
