@@ -1,0 +1,34 @@
+{
+  "rows_in": 6611,
+  "rows_out": 6554,
+  "removed_duplicate_ids": 0,
+  "removed_duplicate_content": 57,
+  "salary_status": {
+    "missing": 3,
+    "ok": 6507,
+    "period_corrected": 34,
+    "period_inferred": 4,
+    "unresolved": 6
+  },
+  "dropped_constant_or_empty_columns": [
+    "benefit_bonus",
+    "benefit_collective",
+    "benefit_commission",
+    "benefit_dental",
+    "benefit_disability",
+    "benefit_gratuity",
+    "benefit_group_insurance",
+    "benefit_life_insurance",
+    "benefit_medical",
+    "benefit_mileage",
+    "benefit_other",
+    "benefit_pension",
+    "benefit_piecework",
+    "benefit_resp",
+    "benefit_rrsp",
+    "benefit_vision",
+    "term_telework",
+    "various_location"
+  ],
+  "columns_out": 54
+}
