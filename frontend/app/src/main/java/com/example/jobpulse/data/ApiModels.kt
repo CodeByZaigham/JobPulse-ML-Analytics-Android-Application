@@ -99,3 +99,80 @@ data class Salaries(
     val basis: String,
     val items: List<Salary>
 )
+
+@Serializable
+data class Model(
+    val id: String,
+    val name: String,
+    @SerialName("is_default") val isDefault: Boolean
+)
+
+@Serializable
+data class Estimate(
+    val model: String,
+    @SerialName("predicted_vacancies") val predictedVacancies: Double
+)
+
+@Serializable
+data class Forecast(
+    val model: String,
+    @SerialName("predicted_vacancies") val predictedVacancies: Double,
+    val market: Market,
+    @SerialName("data_through") val dataThrough: String,
+    @SerialName("forecast_date") val forecastDate: String,
+    @SerialName("forecast_horizon_days") val forecastHorizonDays: Long,
+    @SerialName("actual_vacancies") val actualVacancies: Long?
+)
+
+@Serializable
+data class Comparison(
+    val market: Market,
+    @SerialName("data_through") val dataThrough: String,
+    @SerialName("forecast_date") val forecastDate: String,
+    @SerialName("forecast_horizon_days") val forecastHorizonDays: Long,
+    @SerialName("actual_vacancies") val actualVacancies: Long?,
+    val estimates: List<Estimate>
+)
+
+@Serializable
+data class Observation(
+    @SerialName("forecast_date") val forecastDate: String,
+    @SerialName("actual_vacancies") val actualVacancies: Long,
+    @SerialName("predicted_vacancies") val predictedVacancies: Double
+)
+
+@Serializable
+data class History(
+    val market: Market,
+    val model: String,
+    @SerialName("start_date") val startDate: String,
+    @SerialName("end_date") val endDate: String,
+    val points: List<Observation>
+)
+
+@Serializable
+data class Metrics(
+    val model: String,
+    val n: Long,
+    val mae: Double,
+    val rmse: Double,
+    @SerialName("wape_pct") val wapePct: Double?,
+    val r2: Double?,
+    val bias: Double
+)
+
+@Serializable
+data class ModelScore(
+    @SerialName("segment_type") val segmentType: String?,
+    @SerialName("segment_id") val segmentId: String?,
+    @SerialName("test_from") val testFrom: String,
+    @SerialName("test_through") val testThrough: String,
+    val metrics: Metrics
+)
+
+@Serializable
+data class ModelComparison(
+    @SerialName("test_from") val testFrom: String,
+    @SerialName("test_through") val testThrough: String,
+    val metrics: List<Metrics>
+)
