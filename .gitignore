@@ -1,0 +1,15 @@
+# raw and generated datasets are too large (and not ours) to commit
+data/raw/*
+!data/raw/.gitkeep
+data/interim/
+data/processed/
+
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+.idea/
+.vscode/
