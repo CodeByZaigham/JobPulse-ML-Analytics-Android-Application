@@ -111,3 +111,55 @@ fun Series(points: List<Sample>, first: String, other: String? = null) {
         }
     }
 }
+
+@Composable
+fun DemandCard(vm: PulseViewModel, compact: Boolean = false, open: () -> Unit = {}) {
+    Panel {
+        Title("Hiring demand",if (compact) "Explore" else null,open)
+        val market = vm.market
+        if (compact && market != null) Text("${market.name} · ${vm.interval.replaceFirstChar { it.uppercase() }}",fontWeight = semibold)
+        if (!compact) {
+            val intervals = listOf("daily","weekly","monthly")
+            Choices(listOf("Daily","Weekly","Monthly"),intervals.indexOf(vm.interval)) {
+                vm.loadTrend(intervals[it])
+            }
+            val days = listOf(30,90,365,null)
+            Choices(listOf("30 days","90 days","1 year","All"),days.indexOf(vm.demandDays)) {
+                vm.loadTrend(days = days[it])
+            }
+        }
+        var metric by rememberSaveable { mutableIntStateOf(0) }
+        Choices(listOf("Vacancies","Postings"),metric) { metric = it }
+        ResultView(vm.trend,vm) { trend ->
+            val samples = remember(trend,metric) {
+                trend.points.map { Sample(it.startDate,it.endDate,(if (metric == 0) it.vacancies else it.postings).toDouble()) }
+            }
+            Series(samples,if (metric == 0) "Vacancies" else "Postings")
+            if (!compact && trend.points.isNotEmpty()) {
+                HorizontalDivider(color = C.outlineVariant)
+                Note("Period totals · ${trend.startDate.date()} – ${trend.endDate.date()}")
+                StatPair("Vacancies" to trend.points.sumOf { it.vacancies }.num(),
+                    "Postings" to trend.points.sumOf { it.postings }.num())
+                Note("Each point covers one interval. The first and last intervals can be shorter.")
+            }
+        }
+    }
+}
+
+@Composable
+fun HistoryCard(vm: PulseViewModel) {
+    Panel {
+        Title("Forecast vs. actual")
+        Note("Historical daily vacancies · ${vm.market?.name.orEmpty()} · ${vm.model?.name.orEmpty()}")
+        val days = listOf(7,30,90,null)
+        Choices(listOf("7 days","30 days","90 days","All"),days.indexOf(vm.historyDays)) {
+            vm.loadHistory(days[it])
+        }
+        ResultView(vm.history,vm) { response ->
+            val samples = remember(response) {
+                response.points.map { Sample(it.forecastDate,it.forecastDate,it.actualVacancies.toDouble(),it.predictedVacancies) }
+            }
+            Series(samples,"Actual","Forecast")
+        }
+    }
+}
