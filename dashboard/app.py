@@ -34,6 +34,9 @@ pages = {
         page("forecasts", "Next-day forecasts", "event_upcoming"),
         page("live", "Run the models", "play_circle"),
     ],
+    "System": [
+        page("pipeline", "Run the pipeline", "upload_file"),
+    ],
 }
 
 st.navigation(pages).run()
