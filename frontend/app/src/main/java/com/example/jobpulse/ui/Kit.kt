@@ -63,3 +63,129 @@ fun Market.matches(text: String): Boolean = name.folded().contains(text.trim().f
     segmentId.contains(text.trim(), ignoreCase = true)
 fun Market.code() = if (isProvince) segmentId else if (segmentId == "unclassified") "—" else "NOC $segmentId"
 fun Market.kindLabel() = if (isProvince) "Province or territory" else "Occupation group"
+
+@Composable
+fun Note(text: String, color: Color = C.onSurfaceVariant) {
+    Text(text, fontSize = 13.sp, lineHeight = 19.sp, color = color)
+}
+
+@Composable
+fun Label(text: String, color: Color = C.onSurfaceVariant) {
+    Text(text.uppercase(Locale.CANADA), fontWeight = bold, letterSpacing = 1.35.sp,
+        fontSize = 11.sp, lineHeight = 16.sp, color = color)
+}
+
+@Composable
+fun Heading(text: String, subtitle: String? = null) {
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Text(text, fontSize = 29.sp, lineHeight = 34.sp, letterSpacing = (-1).sp, fontWeight = bold)
+        subtitle?.let { Note(it) }
+    }
+}
+
+@Composable
+fun Title(text: String, link: String? = null, onLink: () -> Unit = {}) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Text(text, Modifier.weight(1f), fontSize = 19.sp, lineHeight = 24.sp,
+            letterSpacing = (-0.55).sp, fontWeight = bold)
+        if (link != null) TextButton(onClick = onLink, contentPadding = PaddingValues(4.dp)) {
+            Text(link, fontWeight = semibold)
+            Icon(Icons.Rounded.NorthEast, null, Modifier.padding(start = 4.dp).size(15.dp))
+        }
+    }
+}
+
+@Composable
+fun Panel(modifier: Modifier = Modifier, body: @Composable ColumnScope.() -> Unit) {
+    Surface(modifier.fillMaxWidth(), shape = Round, color = C.surface, border = BorderStroke(1.dp,C.outlineVariant)) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp), content = body)
+    }
+}
+
+@Composable
+fun PairLayout(left: @Composable () -> Unit, right: @Composable () -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        if (maxWidth >= 680.dp) Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Box(Modifier.weight(1f)) { left() }
+            Box(Modifier.weight(1f)) { right() }
+        } else Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            left()
+            right()
+        }
+    }
+}
+
+@Composable
+fun Glyph(icon: ImageVector, tint: Color = C.primary) {
+    Box(Modifier.size(40.dp).background(tint.copy(.11f),RoundedCornerShape(13.dp)),contentAlignment = Alignment.Center) {
+        Icon(icon,null,Modifier.size(21.dp),tint = tint)
+    }
+}
+
+@Composable
+fun Stat(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Note(label)
+        Text(value, fontSize = 19.sp, lineHeight = 24.sp, letterSpacing = (-.55).sp, fontWeight = bold)
+    }
+}
+
+@Composable
+fun StatPair(first: Pair<String,String>, second: Pair<String,String>) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Stat(first.first,first.second,Modifier.weight(1f))
+        Stat(second.first,second.second,Modifier.weight(1f))
+    }
+}
+
+@Composable
+fun Choices(items: List<String>, selected: Int, onPick: (Int) -> Unit) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.surfaceVariant)
+        .horizontalScroll(rememberScrollState()).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        items.forEachIndexed { i,label ->
+            val active = i == selected
+            val bg by androidx.compose.animation.animateColorAsState(if (active) C.surface else Color.Transparent,label = "filter")
+            Text(label, Modifier.clip(RoundedCornerShape(13.dp)).background(bg)
+                .clickable { onPick(i) }.padding(horizontal = 15.dp, vertical = 11.dp),
+                fontWeight = if (active) bold else FontWeight.Medium, fontSize = 14.sp,
+                lineHeight = 18.sp, color = if (active) C.primary else C.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+fun RowValue(label: String, value: String, accent: Color = C.onSurface) {
+    Row(Modifier.fillMaxWidth(),verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text(label,Modifier.weight(1f),fontSize = 14.sp,lineHeight = 19.sp,color = C.onSurfaceVariant)
+        Text(value, fontSize = 15.sp, fontWeight = semibold, color = accent)
+    }
+}
+
+@Composable
+fun Meter(fraction: Float, tint: Color = C.primary) {
+    var entered by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { entered = true }
+    val width by animateFloatAsState(if (entered) fraction.coerceIn(0f,1f) else 0f, tween(650),label = "bar")
+    Box(Modifier.fillMaxWidth().height(7.dp).clip(Pill).background(C.surfaceVariant)) {
+        Box(Modifier.fillMaxHeight().fillMaxWidth(width).clip(Pill).background(tint))
+    }
+}
+
+@Composable
+fun Problem(message: String, retry: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Note(message, C.error)
+        OutlinedButton(onClick = retry) { Text("Refresh data") }
+    }
+}
+
+@Composable
+fun <T> ResultView(request: Request<T>, vm: PulseViewModel, show: @Composable (T) -> Unit) {
+    when (val state = request.state) {
+        is Load.Data -> show(state.value)
+        is Load.Failed -> Problem(state.message,vm::refresh)
+        Load.Loading -> LinearProgressIndicator(Modifier.fillMaxWidth())
+        Load.Waiting -> Note("No data available for this selection.")
+    }
+}
