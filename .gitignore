@@ -13,3 +13,6 @@ venv/
 .env
 .idea/
 .vscode/
+
+# holds individual rows of the dataset
+reports/data_quality/suspicious_salaries.csv
