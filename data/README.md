@@ -1,7 +1,11 @@
 # Data
 
 The datasets are not committed. Put the raw Canadian job market export in `data/raw/`
-(`.xlsx`, `.csv` or `.parquet`).
+(`.xlsx`, `.csv` or `.parquet`) and run the pipeline:
+
+```bash
+python run_pipeline.py --input data/raw/canadian_job_market_data.csv
+```
 
 | Folder | Content | Created by |
 |--------|---------|------------|
