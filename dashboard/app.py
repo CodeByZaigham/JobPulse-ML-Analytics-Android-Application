@@ -22,6 +22,9 @@ pages = {
         page("cleaning", "Cleaning", "cleaning_services"),
         page("features", "Feature engineering", "construction"),
     ],
+    "Exploratory analysis": [
+        page("market", "Job market", "map"),
+    ],
 }
 
 st.navigation(pages).run()
