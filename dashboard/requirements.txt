@@ -1,0 +1,24 @@
+# Everything the Streamlit dashboard needs, for its own virtual environment (Python 3.12).
+# Streamlit 1.69 needs pyarrow below 27, so do not install this on top of the root lock file.
+--extra-index-url https://download.pytorch.org/whl/cpu
+streamlit==1.69.0
+plotly==7.3.0
+pyarrow==26.0.1
+pandas==3.1.2
+numpy==2.5.5
+scipy==1.18.1
+matplotlib==3.11.2
+openpyxl==3.1.5
+
+# Published models: these three must match models/ensemble/metadata.json
+torch==2.16.0+cpu
+scikit-learn==1.10.0
+holidays==0.111
+joblib==1.6.0
+
+# API explorer page (the FastAPI app is called in process)
+fastapi==0.170.3
+httpx==0.29.0
+pydantic==2.14.4
+
+pytest==9.2.0

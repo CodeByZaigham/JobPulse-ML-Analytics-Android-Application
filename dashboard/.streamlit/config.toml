@@ -1,0 +1,16 @@
+# Separate light and dark sections keep Streamlit following the system setting
+[theme.light]
+primaryColor = "#257de0"
+
+[theme.dark]
+primaryColor = "#338ced"
+
+[server]
+# The pipeline page accepts real exports, which are larger than the 200 MB default
+maxUploadSize = 1024
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "viewer"
