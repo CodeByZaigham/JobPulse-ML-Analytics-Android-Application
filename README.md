@@ -1,8 +1,8 @@
 # JobPulse
 
-JobPulse is a university Big Data project exploring Canada Job Bank postings and forecasting daily hiring demand. It covers data quality, cleaning, feature engineering, exploratory analysis, four forecasting baselines, Random Forest and LSTM. A read-only FastAPI backend serves the analytics and forecasts. The native Kotlin Android client remains future work.
+JobPulse is a university Big Data project exploring Canada Job Bank postings and forecasting daily hiring demand. It covers data quality, cleaning, feature engineering, exploratory analysis, four forecasting baselines, Random Forest and LSTM. A read-only FastAPI backend serves the analytics and forecasts, and a [Streamlit dashboard](dashboard/README.md) shows each stage interactively. The native Kotlin Android client remains future work.
 
-[Run the published models](#run-the-published-models) · [Linux setup](#reproduce-on-linux) · [Windows PowerShell setup](#reproduce-on-windows) · [Forecasting](#forecast-daily-vacancies) · [FastAPI](#fastapi-backend)
+[Run the published models](#run-the-published-models) · [Linux setup](#reproduce-on-linux) · [Windows PowerShell setup](#reproduce-on-windows) · [Forecasting](#forecast-daily-vacancies) · [FastAPI](#fastapi-backend) · [Dashboard](#streamlit-dashboard)
 
 **Running the app backend?** A fresh clone includes the [FastAPI inputs](data/README.md)
 and the [three final model files](#run-the-published-models). Follow the
@@ -327,6 +327,13 @@ against the original forecasts and replays the first and last days with all
 later observations withheld. The `selected` column in the [next-day file](reports/ensemble/next_day.csv)
 contains the combined prediction. Actual values for that date are unavailable.
 
+## Streamlit dashboard
+
+Explore the preprocessing, analysis, models and forecasts in a browser, run the
+pipeline on an uploaded export and try the API. See the
+[dashboard guide](dashboard/README.md) for setup. It uses its own virtual
+environment.
+
 ## FastAPI backend
 
 Follow the [backend guide](backend/README.md) for Linux and Windows commands,
@@ -361,4 +368,5 @@ models or reading individual job postings.
 | `src/forecasting/` | Select, fit, score and compare one-day-ahead vacancy forecasts |
 | `src/eda/` | Generate figures, tables and the report |
 | `backend/` | Serve the versioned analytics and forecast API, its contract and backend tests |
+| `dashboard/` | Streamlit pages over the reports, models, pipeline and API |
 | `tests/` | Check cleaning, batch consistency, timeline boundaries and future-data isolation |
