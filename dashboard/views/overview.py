@@ -32,7 +32,7 @@ digraph {
   profile [label="Profile"]; clean [label="Clean"]; features [label="Engineer\\nfeatures"];
   eda [label="EDA"]; panel [label="Daily demand\\n24 markets"];
   models [label="Forecasting\\nmodels"]; api [label="FastAPI"];
-  android [label="Android app\\n(next)", style="rounded,dashed", fontcolor="#8a8a8a"];
+  android [label="Android app"];
   streamlit [label="This dashboard"];
   export -> profile -> clean -> features -> eda;
   features -> panel -> models -> api -> android;

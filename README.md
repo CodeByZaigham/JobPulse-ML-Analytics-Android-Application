@@ -1,8 +1,8 @@
 # JobPulse
 
-JobPulse is a university Big Data project exploring Canada Job Bank postings and forecasting daily hiring demand. It covers data quality, cleaning, feature engineering, exploratory analysis, four forecasting baselines, Random Forest and LSTM. A read-only FastAPI backend serves the analytics and forecasts, and a [Streamlit dashboard](dashboard/README.md) shows each stage interactively. The native Kotlin Android client remains future work.
+JobPulse is a university Big Data project exploring Canada Job Bank postings and forecasting daily hiring demand. It covers data quality, cleaning, feature engineering, exploratory analysis, four forecasting baselines, Random Forest and LSTM. A read-only FastAPI backend serves the analytics and forecasts, and a [Streamlit dashboard](dashboard/README.md) shows each stage interactively. A native Kotlin and Jetpack Compose [Android app](frontend/README.md) reads the same API.
 
-[Run the published models](#run-the-published-models) · [Linux setup](#reproduce-on-linux) · [Windows PowerShell setup](#reproduce-on-windows) · [Forecasting](#forecast-daily-vacancies) · [FastAPI](#fastapi-backend) · [Dashboard](#streamlit-dashboard)
+[Run the published models](#run-the-published-models) · [Linux setup](#reproduce-on-linux) · [Windows PowerShell setup](#reproduce-on-windows) · [Forecasting](#forecast-daily-vacancies) · [FastAPI](#fastapi-backend) · [Dashboard](#streamlit-dashboard) · [Android app](frontend/README.md)
 
 **Running the app backend?** A fresh clone includes the [FastAPI inputs](data/README.md)
 and the [three final model files](#run-the-published-models). Follow the
@@ -369,4 +369,5 @@ models or reading individual job postings.
 | `src/eda/` | Generate figures, tables and the report |
 | `backend/` | Serve the versioned analytics and forecast API, its contract and backend tests |
 | `dashboard/` | Streamlit pages over the reports, models, pipeline and API |
+| `frontend/` | Android app in Kotlin and Jetpack Compose, with its own tests |
 | `tests/` | Check cleaning, batch consistency, timeline boundaries and future-data isolation |
