@@ -35,6 +35,18 @@ docs/            data dictionary and feature catalogue
 reports/         outputs from the sample run
 ```
 
+## First findings (sample of 6,611 rows, January 2026)
+
+The full report with charts is in [`reports/eda/EDA_REPORT.md`](reports/eda/EDA_REPORT.md).
+
+- 57 repeated postings removed; 34 wrong pay periods corrected, 4 filled in, 6 left unresolved
+- Median full-time equivalent salary is $55,000, with a long right tail
+- TEER level explains far more of the salary differences (epsilon squared 0.41) than province (0.04)
+- Ontario, Québec and British Columbia hold 68.6% of postings
+- Few postings appear on weekends (8.4%)
+
+These describe one month of a sample, so expect them to move on the full data.
+
 ## Performance
 
 Tested with a synthetic file of 10,00,000 rows (the sample repeated, built by
