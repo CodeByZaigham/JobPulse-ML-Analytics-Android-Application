@@ -133,7 +133,7 @@ private fun JobPulse(vm: PulseViewModel) {
                                         Page.Home -> DashboardPage(vm,catalog.value,::go)
                                         Page.Explore -> Unit
                                         Page.Forecast -> Unit
-                                        Page.Portal -> Unit
+                                        Page.Portal -> PortalPage(vm,catalog.value,::go)
                                         Page.System -> Unit
                                     }
                                     is Load.Failed -> {

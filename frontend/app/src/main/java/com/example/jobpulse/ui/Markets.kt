@@ -68,3 +68,87 @@ fun DashboardPage(vm: PulseViewModel, catalog: Catalog, go: (Page) -> Unit) {
     }
     Note("One posting can advertise several vacancies. Both rankings describe the same job market.")
 }
+
+@Composable
+fun PortalPage(vm: PulseViewModel, catalog: Catalog, go: (Page) -> Unit) {
+    Heading("Job portal","Explore hiring markets by region or occupation. This dataset has no individual listings.")
+    var search by rememberSaveable { mutableStateOf("") }
+    var group by rememberSaveable { mutableIntStateOf(0) }
+    var sort by rememberSaveable { mutableIntStateOf(0) }
+    SearchBox(search) { search = it }
+    Choices(listOf("All","Provinces","Occupations","Saved"),group) { group = it }
+    val rankings = (vm.regions.value?.items.orEmpty() + vm.sectors.value?.items.orEmpty()).associateBy { it.market.key }
+    val filtered = catalog.markets.filter {
+        it.matches(search) && when (group) {
+            1 -> it.isProvince
+            2 -> !it.isProvince
+            3 -> it.key in vm.saved
+            else -> true
+        }
+    }
+    val visible = when (sort) {
+        0 -> filtered.sortedBy { it.name.folded() }
+        else -> filtered.sortedByDescending { rankings[it.key]?.vacancies }
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("${visible.size} markets",Modifier.weight(1f),fontWeight = bold)
+        TextButton(onClick = { sort = 1-sort }) {
+            Icon(Icons.Rounded.Sort,null,Modifier.size(18.dp))
+            Spacer(Modifier.width(5.dp))
+            Text(if (sort == 0) "Name A–Z" else "Most vacancies")
+        }
+    }
+    if (visible.isEmpty()) Panel {
+        Title(if (group == 3 && search.isBlank()) "No saved markets" else "No matching markets")
+        Note("Bookmark a market to find it here, or try another filter.")
+        TextButton({ group = 0; search = "" }) { Text("Show all markets") }
+    }
+    if (vm.regions.state is Load.Failed || vm.sectors.state is Load.Failed ||
+        listOf("provinces","occupations").any { vm.salaryTables[it]?.state is Load.Failed })
+        Problem("Some market totals or salaries are unavailable.", vm::refresh)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val columns = if (maxWidth >= 680.dp) 2 else 1
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            visible.chunked(columns).forEach { line ->
+                Row(Modifier.fillMaxWidth(),horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    line.forEach { item ->
+                        key(item.key) {
+                            Box(Modifier.weight(1f)) { MarketCard(vm,item,rankings[item.key],go) }
+                        }
+                    }
+                    if (line.size < columns) Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MarketCard(vm: PulseViewModel, item: Market, ranking: Ranking?, go: (Page) -> Unit) {
+    val saved = item.key in vm.saved
+    val table = vm.salaryTables.getValue(if (item.isProvince) "provinces" else "occupations")
+    val pay = table.value?.items?.find { it.segmentId == item.segmentId }
+    Panel {
+        Row(verticalAlignment = Alignment.CenterVertically,horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (item.isProvince) Glyph(Icons.Rounded.Place) else Glyph(Icons.Rounded.Work,C.secondary)
+            Column(Modifier.weight(1f)) {
+                Label(item.code())
+                Text(item.name,fontWeight = bold,fontSize = 17.sp,lineHeight = 21.sp)
+            }
+            IconButton({ vm.bookmark(item) }) {
+                Icon(if (saved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
+                    if (saved) "Remove ${item.name} from saved" else "Save ${item.name}",
+                    tint = if (saved) C.primary else C.onSurfaceVariant)
+            }
+        }
+        StatPair("Vacancies" to (ranking?.vacancies?.num() ?: "—"),
+            "Median pay · CAD" to (pay?.median?.cash() ?: "—"))
+        if (ranking != null) Note("${ranking.postings.num()} postings · full dataset")
+        Row(Modifier.fillMaxWidth(),horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            OutlinedButton({ vm.pickMarket(item); go(Page.Explore) },Modifier.weight(1f),
+                contentPadding = PaddingValues(8.dp)) { Text("Explore") }
+            Button({ vm.pickMarket(item); go(Page.Forecast) },Modifier.weight(1f),
+                contentPadding = PaddingValues(8.dp)) { Text("Forecast") }
+        }
+    }
+}
