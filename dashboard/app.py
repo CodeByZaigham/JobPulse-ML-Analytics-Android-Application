@@ -28,6 +28,9 @@ pages = {
         page("relationships", "Relationships", "hub"),
         page("demand", "Demand explorer", "timeline"),
     ],
+    "Models and predictions": [
+        page("models", "Model development", "model_training"),
+    ],
 }
 
 st.navigation(pages).run()
