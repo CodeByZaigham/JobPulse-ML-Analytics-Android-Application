@@ -37,6 +37,7 @@ pages = {
     "System": [
         page("pipeline", "Run the pipeline", "upload_file"),
         page("api", "API explorer", "api"),
+        page("reports", "Reports and figures", "library_books"),
     ],
 }
 
