@@ -127,7 +127,7 @@ private fun JobPulse(vm: PulseViewModel) {
                             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                                 .padding(horizontal = if (wide) 26.dp else 18.dp).padding(top = 6.dp,bottom = 26.dp),
                                 verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                                if (target == Page.System) Unit
+                                if (target == Page.System) SystemPage(vm)
                                 else when (catalog) {
                                     is Load.Data -> when (target) {
                                         Page.Home -> DashboardPage(vm,catalog.value,::go)
