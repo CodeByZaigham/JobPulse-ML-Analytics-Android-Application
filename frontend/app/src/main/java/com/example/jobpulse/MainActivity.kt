@@ -131,7 +131,7 @@ private fun JobPulse(vm: PulseViewModel) {
                                 else when (catalog) {
                                     is Load.Data -> when (target) {
                                         Page.Home -> DashboardPage(vm,catalog.value,::go)
-                                        Page.Explore -> Unit
+                                        Page.Explore -> ExplorePage(vm,catalog.value,::go)
                                         Page.Forecast -> Unit
                                         Page.Portal -> PortalPage(vm,catalog.value,::go)
                                         Page.System -> Unit
