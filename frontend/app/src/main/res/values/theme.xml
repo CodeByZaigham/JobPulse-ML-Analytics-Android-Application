@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">JobPulse</string>
+    <color name="brand">#141B36</color>
+    <style name="Theme.JobPulse" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/brand</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>
