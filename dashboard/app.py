@@ -26,6 +26,7 @@ pages = {
         page("market", "Job market", "map"),
         page("salaries", "Salaries", "payments"),
         page("relationships", "Relationships", "hub"),
+        page("demand", "Demand explorer", "timeline"),
     ],
 }
 
