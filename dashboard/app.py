@@ -1,0 +1,22 @@
+"""JobPulse dashboard. Run from the repository root:
+
+    python -m streamlit run dashboard/app.py
+"""
+import streamlit as st
+
+import jobpulse_ui  # noqa: F401  (puts the repository root on the import path)
+
+st.set_page_config(page_title="JobPulse", page_icon=":material/monitoring:", layout="wide")
+
+
+def page(file, title, icon, **kwargs):
+    return st.Page(f"views/{file}.py", title=title, icon=f":material/{icon}:", **kwargs)
+
+
+pages = {
+    "Project": [
+        page("overview", "Overview", "dashboard", default=True),
+    ],
+}
+
+st.navigation(pages).run()
