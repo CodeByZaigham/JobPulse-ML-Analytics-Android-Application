@@ -17,6 +17,9 @@ pages = {
     "Project": [
         page("overview", "Overview", "dashboard", default=True),
     ],
+    "Data preparation": [
+        page("data_quality", "Data quality", "fact_check"),
+    ],
 }
 
 st.navigation(pages).run()
