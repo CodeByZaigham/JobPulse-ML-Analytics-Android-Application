@@ -1,0 +1,86 @@
+"""Raw column names of the export and the snake_case names used in the project."""
+
+RAW_TO_CLEAN = {
+    "WIC Job Location Snapshot ID": "snapshot_id",
+    "Job Title": "job_title",
+    "Original Job Title": "original_job_title",
+    "NOC 2016 Code": "noc2016_code",
+    "NOC 2016 Code Name": "noc2016_name",
+    "NOC21 Code": "noc21_code",
+    "NOC21 Code Name": "noc21_name",
+    "External Indicator": "is_external",
+    "First Posting Date": "first_posting_date",
+    "Vacancy Count": "vacancy_count",
+    "Official Language": "official_language",
+    "Education LOS": "education",
+    "Experience Level": "experience",
+    "Government Type": "government_type",
+    "Placement Agency": "placement_agency",
+    "NAICS": "naics_industry",
+    "Province/Territory": "province",
+    "City": "city",
+    "Work Location Postal Code": "postal_code",
+    "Economic Region": "economic_region",
+    "Various Location": "various_location",
+    "Employment Type": "employment_type",
+    "Employment Term": "employment_term",
+    "Employment Term Start Date": "term_start_date",
+    "Employment Term End Date": "term_end_date",
+    "Employment Term Oncall": "term_oncall",
+    "Employment Term Overtime": "term_overtime",
+    "Employment Term Day": "term_day",
+    "Employment Term Evening": "term_evening",
+    "Employment Term Shift": "term_shift",
+    "Employment Term Weekend": "term_weekend",
+    "Employment Term Night": "term_night",
+    "Employment Term Telework": "term_telework",
+    "Employment Term Early": "term_early",
+    "Employment Term Flex": "term_flex",
+    "Employment Term Morning": "term_morning",
+    "Employment Term TBD": "term_tbd",
+    "Salary Condition Detail": "salary_detail",
+    "Salary Per": "salary_per",
+    "Salary Minimum": "salary_min",
+    "Salary Maximum": "salary_max",
+    "Salary Condition Collective": "benefit_collective",
+    "Salary Condition Bonus": "benefit_bonus",
+    "Salary Condition Disability": "benefit_disability",
+    "Salary Condition Gratuity": "benefit_gratuity",
+    "Salary Condition Medical": "benefit_medical",
+    "Salary Condition Mileage": "benefit_mileage",
+    "Salary Condition Piecework": "benefit_piecework",
+    "Salary Condition Commission": "benefit_commission",
+    "Salary Condition RESP": "benefit_resp",
+    "Salary Condition Dental": "benefit_dental",
+    "Salary Condition Group Insurance": "benefit_group_insurance",
+    "Salary Condition Life Insurance": "benefit_life_insurance",
+    "Salary Condition Pension": "benefit_pension",
+    "Salary Condition RRSP": "benefit_rrsp",
+    "Condition Vision Care": "benefit_vision",
+    "Salary Condition Other Benefits": "benefit_other",
+    "Commission PER": "commission_per",
+    "Commission Type": "commission_type",
+    "Hours Per": "hours_per",
+    "Hours Minimum": "hours_min",
+    "Hours Maximum": "hours_max",
+    "Work Hours": "has_fixed_work_hours",
+    "Work Hours From Time": "work_from_time",
+    "Work Hours To Time": "work_to_time",
+}
+
+# Without these the analysis cannot run at all
+REQUIRED_COLUMNS = [
+    "snapshot_id", "job_title", "province", "first_posting_date",
+    "vacancy_count", "salary_per", "salary_min", "salary_max",
+]
+
+SCHEDULE_FLAGS = [
+    "term_oncall", "term_overtime", "term_day", "term_evening", "term_shift",
+    "term_weekend", "term_night", "term_telework", "term_early", "term_flex",
+    "term_morning", "term_tbd",
+]
+BENEFIT_FLAGS = [v for v in RAW_TO_CLEAN.values() if v.startswith("benefit_")]
+YES_NO_COLUMNS = (
+    SCHEDULE_FLAGS + BENEFIT_FLAGS
+    + ["placement_agency", "various_location", "has_fixed_work_hours"]
+)
