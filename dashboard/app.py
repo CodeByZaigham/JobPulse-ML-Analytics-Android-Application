@@ -25,6 +25,7 @@ pages = {
     "Exploratory analysis": [
         page("market", "Job market", "map"),
         page("salaries", "Salaries", "payments"),
+        page("relationships", "Relationships", "hub"),
     ],
 }
 
