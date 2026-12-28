@@ -5,6 +5,7 @@ import numpy as np
 import pandas as pd
 
 from src.config import RANDOM_STATE
+from src.forecasting import random_forest
 from src.forecasting.data import PREDICTIONS, REPORT, load_examples
 from src.forecasting.metrics import metrics, record
 from src.forecasting.predict import forecasts, load_model
@@ -35,6 +36,16 @@ def run():
     if meta["refit_rows"] != len(data) - len(test):
         raise ValueError("Unexpected training coverage")
     predictions = forecasts(model, test)
+    # Reproduce the earlier forest on the same pre-test observations, solely
+    # for a before/after comparison. Never use either score for selection.
+    previous = next(random_forest.candidates())
+    original = random_forest.fit(data.loc[data.split != "test"], previous)
+    original_forecast = random_forest.predict(original, test)
+    comparison = [{"variant": name, **metrics(test.vacancies, forecast)}
+                  for name, forecast in [("original", original_forecast),
+                                         (meta["variant"], predictions["random_forest"])]]
+    pd.DataFrame(comparison).drop_duplicates("variant").to_csv(
+        REPORT / "forest_comparison.csv", index=False, float_format="%.8f")
     rows = record(test, predictions, PREDICTIONS, REPORT, "test")
     estimate = paired_mae(rows, meta["baseline"])
     (REPORT / "paired_mae.json").write_text(json.dumps(estimate, indent=2) + "\n")

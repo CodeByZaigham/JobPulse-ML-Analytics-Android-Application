@@ -119,3 +119,56 @@ def test_paired_blocks_keep_segments_together(panel):
     samples["random_forest"] = samples.vacancies + 1
     result = paired_mae(samples, "benchmark", draws=50)
     assert result["lower_95"] == result["upper_95"] == result["mae_reduction"] == 3
+
+
+def test_calendar_uses_only_the_date_and_location():
+    from src.forecasting.calendar_features import calendar_features
+    frame = pd.DataFrame({
+        "date": pd.to_datetime(["2025-06-24", "2025-06-24", "2025-06-24",
+                                "2025-07-01", "2025-12-31"]),
+        "segment_type": ["province", "province", "occupation", "province", "province"],
+        "segment": ["Québec", "Ontario", "Health", "Ontario", "Ontario"],
+    }, index=[8, 2, 10, 6, 4])
+    cal = calendar_features(frame)
+    assert cal.index.equals(frame.index)
+    assert cal.holiday.loc[8] == 1 and cal.holiday.loc[2] == 0
+    assert 0 < cal.holiday.loc[10] < 1
+    assert cal.holiday.loc[6] == 1
+    assert cal.next_day_holiday.loc[4] == 1
+
+
+@pytest.mark.parametrize("variant", ["calendar", "relative"])
+def test_new_forests_agree_during_replay_and_prediction(panel, variant):
+    panel.loc[panel.segment_type == "province", "segment"] = "Ontario"
+    rows = prepare(panel)
+    forest = random_forest.fit(rows.loc[rows.split == "train"], {**tiny(target="log"),
+                               "variant": variant}, jobs=1)
+    saved = forecasts(forest, rows.loc[rows.date == rows.date.max(), INPUTS])
+    replay = next_day(forest, panel.loc[panel.date < panel.date.max()])
+    pd.testing.assert_frame_equal(saved.reset_index(drop=True), replay[saved.columns])
+    empty = rows.iloc[:1].copy()
+    empty[HISTORY] = 0.
+    assert np.isfinite(random_forest.predict(forest, empty)).all()
+    empty[HISTORY[-1]] = 20000.
+    if variant == "relative":
+        assert random_forest.features(empty, variant).local_scale.iloc[0] == 1
+
+
+def test_selection_rejects_inconsistent_gains_and_peeking(panel):
+    from src.forecasting.train import compare, choose_variant
+
+    with pytest.raises(ValueError, match="Test dates"):
+        compare(prepare(panel), list(random_forest.candidates()))
+
+    def choice(errors, rmse=20.):
+        results = [{"fold_start": i, "variant": variant, "mae": value,
+                    "rmse": 20. if variant == "original" else rmse, "n": 24}
+                   for variant, series in [("original", [10.] * 3), ("calendar", errors)]
+                   for i, value in enumerate(series)]
+        return choose_variant(pd.DataFrame(results))
+
+    assert choice([9, 9, 9]) == "calendar"
+    assert choice([4, 7, 11]) == "original"
+    assert choice([11, 11, 3]) == "original"
+    assert choice([9.99] * 3) == "original"
+    assert choice([9] * 3, rmse=21) == "original"

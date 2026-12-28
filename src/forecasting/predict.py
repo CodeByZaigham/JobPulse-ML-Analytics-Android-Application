@@ -2,6 +2,7 @@
 import hashlib
 import json
 
+import holidays
 import joblib
 import pandas as pd
 import sklearn
@@ -16,6 +17,8 @@ def load_model():
     meta = json.loads((MODEL_DIR / "metadata.json").read_text())
     if meta["sklearn"] != sklearn.__version__:
         raise ValueError("scikit-learn version changed. Restore the lock file or retrain")
+    if meta.get("holidays", holidays.__version__) != holidays.__version__:
+        raise ValueError("Holiday calendar version changed. Restore the lock file or retrain")
     if hashlib.sha256(MODEL.read_bytes()).hexdigest() != meta["model_sha256"]:
         raise ValueError("The saved estimator does not match its metadata")
     return joblib.load(MODEL), meta

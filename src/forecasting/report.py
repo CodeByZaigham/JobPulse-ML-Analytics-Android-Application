@@ -107,6 +107,41 @@ def importance_plot():
     save(fig, FIGURES, "feature_importance")
 
 
+def comparison_lines(variant):
+    history = pd.read_csv(REPORT / "rolling_validation.csv")
+    before = pd.read_csv(REPORT / "forest_comparison.csv").set_index("variant").loc["original"]
+    lines = [
+        "## Checking the changes on earlier dates", "",
+        "Each row uses a new forest trained only on dates preceding that row. "
+        "All three versions use the original winner’s tree settings. The numbers are MAE in vacancies.", "",
+        "| Prediction dates | Original | Calendar | Calendar and relative volume |",
+        "|---|---:|---:|---:|",
+    ]
+    for (first, last), group in history.groupby(["fold_start", "fold_end"]):
+        scores = group.set_index("variant").mae
+        lines.append(f"| {first} to {last} | {scores.original:.2f} | "
+                     f"{scores.calendar:.2f} | {scores.relative:.2f} |")
+    lines += [
+        "", "Calendar features include the annual cycle and holiday indicators from the "
+        "Canadian provincial and territorial calendars. For occupation groups the holiday value "
+        "is the fraction of those calendars marking the date. These are proxies for hiring patterns.",
+        "", "The relative version also divides vacancy counts by the median of the preceding "
+        "four weekly averages, with a minimum divisor of one. Each forecast is converted back "
+        "to vacancies using the same historical scale. A single large day affects just one "
+        "of the four weekly averages.", "",
+        "A replacement had to lower pooled MAE by at least 1%, improve MAE in at least two "
+        "windows including the last one, and keep pooled RMSE within 1% of the original or "
+        f"better. The lowest eligible MAE determined the choice. The selected version was **{variant}**.",
+        "", f"On the July–November replay the original forest had MAE {before.mae:.2f}, "
+        f"RMSE {before.rmse:.2f} and R² {before.r2:.3f}. The earlier project analysis had "
+        "already examined this period. This comparison uses the same dates and needs "
+        "confirmation on newly collected data.", "",
+        "[All validation windows](rolling_validation.csv) · "
+        "[Original and selected forest on the same test dates](forest_comparison.csv)", "",
+    ]
+    return lines
+
+
 def run():
     meta = json.loads((MODEL_DIR / "metadata.json").read_text())
     ci = json.loads((REPORT / "paired_mae.json").read_text())
@@ -192,16 +227,18 @@ def run():
         f"predicted {worst[RF]:,.0f} vacancies and the benchmark predicted {worst[ref]:,.0f}. "
         f"The recorded count was {worst.vacancies:,.0f}. The previous 30 days alone gave "
         "neither method enough information to anticipate that spike.", "",
+        *comparison_lines(meta["variant"]),
         "## How the comparison works", "",
         f"- Each prediction for day D uses 30 actual daily counts through D−1 from one segment. "
         "The next forecast can use the newly observed day. This assumes timely reporting.",
         "- Baselines use yesterday, last week, the previous seven-day mean, or the median of "
         "the previous four matching weekdays. All rows use unrounded predictions.",
-        f"- Fit on {meta['train_rows']:,} examples through {meta['train_through']}. "
-        f"Rank {trial_count} forest configurations and four baselines using MAE on "
+        f"- The initial search fitted {trial_count} forest configurations on "
+        f"{meta['train_rows']:,} examples through {meta['train_through']}. "
+        f"It compared them and four baselines using MAE on "
         f"{meta['validation_rows']:,} examples from February through June 2026.",
-        f"- Refit trial {meta['trial']} on {meta['refit_rows']:,} examples through "
-        f"{meta['refit_through']}. Keep weights fixed during the test period "
+        f"- After the three-window comparison, the selected forest was refitted on "
+        f"{meta['refit_rows']:,} examples through {meta['refit_through']}. Weights stayed fixed "
         f"from {rows.date.min().date()} through {rows.date.max().date()}.",
         "- Earlier exploratory analysis included the test period. Configuration selection used "
         "validation errors only. July and October vacancy spikes were retained in full.",
@@ -211,7 +248,7 @@ def run():
         f"depth limit {config['max_depth']}, minimum leaf size {config['min_samples_leaf']}, "
         f"minimum split size {config['min_samples_split']} and feature fraction "
         f"{config['max_features']}. The random seed was {meta['seed']}.", "",
-        "The search compared counts, log(1 + count) and the difference between log(1 + count) "
+        "The initial search compared counts, log(1 + count) and the difference between log(1 + count) "
         "and log(1 + weekday median). Predictions return to vacancy units before scoring. "
         "Negative estimates are clipped at zero.", "",
         "![Forest importance](figures/feature_importance.png)", "",

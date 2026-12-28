@@ -1,9 +1,9 @@
 {
   "task": "next-day vacancies per segment",
   "forecast_horizon_days": 1,
-  "selection": "minimum validation MAE across segment-days, first trial breaks ties",
+  "selection": "expanding-window MAE with consistency and RMSE safeguards",
   "baseline": "weekday_median",
-  "trial": 3,
+  "variant": "relative",
   "config": {
     "scope": "shared",
     "target": "log",
@@ -11,7 +11,8 @@
     "max_depth": 12,
     "min_samples_leaf": 8,
     "min_samples_split": 20,
-    "max_features": 0.45
+    "max_features": 0.45,
+    "variant": "relative"
   },
   "seed": 42,
   "train_rows": 17568,
@@ -56,8 +57,9 @@
   ],
   "python": "3.12.16",
   "sklearn": "1.10.0",
+  "holidays": "0.111",
   "numpy": "2.5.5",
   "pandas": "3.1.2",
   "joblib": "1.6.0",
-  "model_sha256": "30c961c781b60f85e76d3c18b9449853e4d85b56c2fa8e2f2ebb0d213bb5496e"
+  "model_sha256": "f19e5b36d35197a5e04f1e7798cf287c78540bb4350e9688e5958b81951ca306"
 }

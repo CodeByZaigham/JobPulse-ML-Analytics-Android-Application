@@ -54,6 +54,12 @@ The pipeline refreshes the generated reports and Parquet files. Forecast prepara
 [Read the forecasting report](reports/forecasting/FORECAST_REPORT.md) or
 [compare the test results by segment](reports/forecasting/test_metrics.csv).
 
+The revised Random Forest reduced mean absolute error from 89.25 to **82.36
+vacancies per segment-day** on the July–November 2026 replay. The strongest
+simple forecast had an error of 92.31. All dates were retained. Large hiring
+spikes still dominate squared error. This period had been examined in the
+initial analysis, so future data will be needed for a fresh test.
+
 The target is the number of vacancies advertised on the next day for one
 province, territory or occupational group. The four benchmarks use yesterday,
 last week, the preceding seven-day mean or the median of the last four matching
@@ -71,7 +77,12 @@ bash scripts/local.sh python -m src.forecasting.report
 ```
 
 1. Training checks every training and validation window against the source panel.
-   It selects by validation MAE, then refits the selected forest on both periods.
+   It compares the original forest with two alternatives across three expanding
+   training periods. All three use identical tree settings. The [validation
+   scores](reports/forecasting/rolling_validation.csv) cover March 2025 through
+   June 2026. The selected forest is then refitted through June 2026.
+   To reproduce the earlier 19-configuration search as well, append
+   `--repeat-initial-search` to the training command.
    The fitted one-hot encoder and estimator are bundled in
    `models/random_forest/model.joblib`. Only load trusted local artifacts.
    [Metadata](models/random_forest/metadata.json) includes the version, settings,
@@ -84,11 +95,14 @@ bash scripts/local.sh python -m src.forecasting.report
    of this export. It is a historical estimate without a verified outcome.
 4. Reporting regenerates the Markdown comparison and charts from saved results.
 
-The forest uses one-hot segment identifiers, 30 raw lags, 7- and 14-day means
+The forest uses one-hot segment identifiers, 30 daily lags, 7- and 14-day means
 and standard deviations, change between the last two weeks, four-week weekday
 statistics, weekday, month, day of month and days until month end. These are
 recomputed from the date and history at prediction time. No same-day posting
-counts, salary statistics or full-export shares enter the model.
+counts, salary statistics or full-export shares enter the model. The selected
+version also uses annual seasonality and holiday flags. It scales the history
+and training target by the median of the last four weekly averages, floored
+at one, and converts predictions back to vacancies before scoring.
 
 ## Source layout
 

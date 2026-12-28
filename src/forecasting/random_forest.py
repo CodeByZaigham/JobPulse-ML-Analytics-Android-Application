@@ -9,13 +9,23 @@ from sklearn.preprocessing import OneHotEncoder
 from src.config import RANDOM_STATE
 from src.features.prepare_demand import GROUP, HISTORY
 from src.forecasting.baselines import SAME_WEEKDAY
+from src.forecasting.calendar_features import calendar_features
 from src.forecasting.data import INPUTS
 
 
-def features(frame):
+def features(frame, variant="original"):
     x = frame[INPUTS].copy()
     if x.isna().any().any() or not np.isfinite(x[HISTORY]).all().all() or (x[HISTORY] < 0).any().any():
         raise ValueError("Invalid forecast inputs")
+    if variant not in {"original", "calendar", "relative"}:
+        raise ValueError(f"Unknown feature set {variant}")
+    if variant != "original":
+        x = pd.concat([x, calendar_features(x)], axis=1)
+    if variant == "relative":
+        # A single unusually large day affects only one of the four weeks.
+        weekly = x[HISTORY[-28:]].to_numpy().reshape(len(x), 4, 7).mean(axis=2)
+        x["local_scale"] = np.maximum(1., np.median(weekly, axis=1))
+        x[HISTORY] = x[HISTORY].div(x.local_scale, axis=0)
     dates = x.pop("date").dt
     x["day_of_week"] = dates.day_of_week
     x["month"] = dates.month
@@ -31,7 +41,7 @@ def features(frame):
     return x
 
 
-def candidates():
+def original_candidates():
     # Fixed search space. Compare the default forest against three capacity
     # settings, three target scales and two pooling choices on identical dates.
     yield dict(scope="shared", target="count", n_estimators=100, max_depth=None,
@@ -54,10 +64,20 @@ def _groups(x, scope):
         raise ValueError(f"Unknown scope {scope}")
 
 
+def candidates():
+    """Keep the original winner's capacity fixed. Vary only feature treatment."""
+    previous = dict(scope="shared", target="log", n_estimators=128, max_depth=12,
+                    min_samples_leaf=8, min_samples_split=20, max_features=.45)
+    for variant in ("original", "calendar", "relative"):
+        yield {**previous, "variant": variant}
+
+
 def fit(frame, config, jobs=3):
-    x = features(frame)
-    y = frame["vacancies"].astype(float)
     params = config.copy()
+    x = features(frame, params.pop("variant", "original"))
+    y = frame["vacancies"].astype(float)
+    if "local_scale" in x:
+        y = y / x.local_scale
     scope, target = params.pop("scope"), params.pop("target")
     if target == "log":
         y = np.log1p(y)
@@ -75,8 +95,8 @@ def fit(frame, config, jobs=3):
 
 
 def predict(model, frame):
-    x = features(frame)
     config = model["config"]
+    x = features(frame, config.get("variant", "original"))
     result = pd.Series(index=x.index, dtype="float64")
     for key, subset in _groups(x, config["scope"]):
         result.loc[subset.index] = model["estimators"][key].predict(subset)
@@ -84,6 +104,8 @@ def predict(model, frame):
         result += np.log1p(x["weekday_median"])
     if config["target"] != "count":
         result = np.expm1(result)
+    if "local_scale" in x:
+        result *= x.local_scale
     if not np.isfinite(result).all():
         raise ValueError("Non-finite forecast")
     return result.clip(lower=0)

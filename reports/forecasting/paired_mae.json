@@ -2,7 +2,7 @@
   "baseline": "weekday_median",
   "block_days": 7,
   "draws": 5000,
-  "mae_reduction": 3.057204536448672,
-  "lower_95": 0.43118919178237447,
-  "upper_95": 5.829835745193198
+  "mae_reduction": 9.94419673939185,
+  "lower_95": 5.175366521617264,
+  "upper_95": 15.493784600662915
 }
