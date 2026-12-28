@@ -1,30 +1,36 @@
-# Data dictionary
+# Canada Job Bank data dictionary
 
-Observed on the first export sample: **6,611 rows, 65 columns**, all first posted in
-January 2026. Numbers below describe that sample and will move on the full data.
+The local export contains 2,673,581 rows and 65 columns. It covers January 1,
+2024 through November 30, 2026. The [raw profile](../reports/data_quality/column_profile.csv)
+lists counts for every column. The [schema](../src/data/schema.py) maps original
+headers to the names used by Python.
 
-| Group | Raw columns | Notes |
-|-------|-------------|-------|
-| Identity | `WIC Job Location Snapshot ID` | unique per row |
-| Title | `Job Title`, `Original Job Title` | standardised title vs. employer wording (mixed English/French and casing) |
-| Occupation | `NOC 2016 Code`/`Name`, `NOC21 Code`/`Name` | Excel drops leading zeros (`0112` arrives as `112`) |
-| Source | `External Indicator` | 1 = externally sourced posting (58.9%) |
-| Posting | `First Posting Date`, `Vacancy Count` | vacancies range 1 to 100 |
-| Employer / requirement | `Official Language`, `Education LOS`, `Experience Level`, `Government Type`, `Placement Agency`, `NAICS` | only filled for non-external postings (except language) |
-| Location | `Province/Territory`, `City`, `Work Location Postal Code`, `Economic Region`, `Various Location` | `Various Location` is always `No` in the sample |
-| Employment | `Employment Type`, `Employment Term`, start and end dates | |
-| Schedule | 12 `Employment Term *` Yes/No flags | non-external postings only |
-| Salary | `Salary Condition Detail`, `Salary Per`, `Salary Minimum`, `Salary Maximum` | some pay periods are mislabelled (see cleaning) |
-| Benefits | 17 `Salary Condition *` / `Condition Vision Care` flags | only `No` or missing in the sample |
-| Commission | `Commission PER`, `Commission Type` | 99.7% missing |
-| Hours | `Hours Per`, `Hours Minimum`, `Hours Maximum` | weekly, bi-weekly, monthly or yearly |
-| Work hours | `Work Hours`, `Work Hours From Time`, `Work Hours To Time` | times present for 1.7% of rows |
+| Group | Source fields | Interpretation |
+|---|---|---|
+| Identity | WIC Job Location Snapshot ID | 2,255,622 distinct reported IDs. Missing on 417,959 rows. |
+| Titles | Job Title, Original Job Title | Standard title and employer wording in English or French |
+| Occupation | NOC 2016 and NOC21 codes and names | Restore leading zeros to four and five digits respectively |
+| Source | External Indicator | 1 for external postings, 0 for internal |
+| Demand | First Posting Date, Vacancy Count | Date first advertised and number of openings in a posting. Raw counts range from 1 to 999. |
+| Requirements | Official Language, Education LOS, Experience Level, Government Type, Placement Agency, NAICS | Missingness depends on the posting source |
+| Geography | Province/Territory, City, Work Location Postal Code, Economic Region, Various Location | Province totals exclude postings without a province |
+| Employment | Employment Type, Employment Term and dates | Work type, contract and expected dates |
+| Schedule | Employment Term flags | Twelve Yes/No fields for working patterns |
+| Pay | Salary Condition Detail, Salary Per, Salary Minimum and Maximum | Annualized full-time equivalents use 2,080 hours per year. Ambiguous periods stay unresolved. |
+| Other compensation | Benefit flags, Commission PER, Commission Type | Benefits and commission details where reported |
+| Hours | Hours Per, Hours Minimum and Maximum, Work Hours and times | Weekly equivalents and shift length where available |
 
-## Missing values
+## Missing values and duplicates
 
-The export writes missing values as the strings `NA` and `*No data`, not as empty cells.
+The loader reads text literally. Cleaning recognizes empty strings, `NA`, `*No data`
+and other [configured tokens](../src/config.py). Education and schedule flags
+are absent on external postings. A blank flag is unknown, not a negative answer.
+See [missingness by source](../reports/data_quality/missingness_by_source.csv).
 
-Missingness is **structural**: education, experience, industry, placement agency and all
-schedule and benefit flags are missing for 100% of external postings and about 0% of the
-others. Filling those with the mode would invent data for most of the dataset, so the
-pipeline keeps them as "not reported".
+From June through September 2024 snapshot IDs were blank. Only reported IDs
+participate in the first duplicate check. A separate check compares all 64
+other raw fields before normalizing their values, across all batches. This rule
+retains the first occurrence of identical content even if the IDs differ.
+Distinct employers advertising identical details may be indistinguishable
+under this rule. Counts refer to retained postings, not unique employers.
+See the [monthly reconciliation](../reports/cleaning/monthly_audit.csv).

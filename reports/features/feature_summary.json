@@ -1,6 +1,6 @@
 {
-  "rows": 6554,
-  "columns": 106,
+  "rows": 2549649,
+  "columns": 108,
   "engineered_features": 52,
   "engineered_feature_names": [
     "has_salary_range",
@@ -8,9 +8,6 @@
     "salary_range_pct",
     "log_annual_salary",
     "salary_band",
-    "salary_vs_noc_median",
-    "salary_vs_province_median",
-    "salary_pct_rank_in_noc",
     "weekly_pay_estimate",
     "noc_broad_code",
     "noc_broad_name",
@@ -19,14 +16,9 @@
     "title_seniority",
     "title_looks_french",
     "title_word_count",
-    "noc_posting_share",
     "region_group",
     "fsa",
     "is_rural",
-    "province_posting_share",
-    "city_posting_share",
-    "economic_region_posting_share",
-    "is_major_city",
     "education_level",
     "experience_years",
     "is_entry_level",
@@ -50,11 +42,19 @@
     "posting_day_of_week",
     "posting_week_of_month",
     "is_weekend_posting",
-    "days_since_first_posting",
     "day_of_week_sin",
     "day_of_week_cos",
     "month_sin",
-    "month_cos"
+    "month_cos",
+    "salary_vs_noc_median",
+    "salary_vs_province_median",
+    "salary_pct_rank_in_noc",
+    "province_posting_share",
+    "city_posting_share",
+    "economic_region_posting_share",
+    "noc_posting_share",
+    "is_major_city",
+    "days_since_first_posting"
   ],
   "salary_derived_columns_exclude_when_predicting_salary": [
     "salary_min",
@@ -75,5 +75,11 @@
     "salary_pct_rank_in_noc",
     "weekly_pay_estimate"
   ],
-  "demand_panel_rows": 744
+  "demand_panel_rows": 25560,
+  "days": 1065,
+  "segments": {
+    "occupation": 11,
+    "province": 13
+  },
+  "postings_without_province": 706
 }

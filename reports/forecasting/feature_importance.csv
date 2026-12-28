@@ -1,0 +1,68 @@
+forest,feature,importance
+all,weekday_median,0.4839926870550174
+all,weekday_mean,0.20738740329083213
+all,vacancies_lag_7,0.11623951397688986
+all,vacancies_lag_28,0.055762053906194646
+all,vacancies_lag_14,0.043529517561449016
+all,vacancies_lag_21,0.029919504626138616
+all,mean_14,0.01997430659941986
+all,mean_7,0.01187530069857943
+all,vacancies_lag_1,0.0025738634289810105
+all,std_14,0.0022769018863670184
+all,std_7,0.0020286823418751575
+all,day_of_week,0.0012103517547686433
+all,recent_change,0.001144515723657637
+all,vacancies_lag_15,0.0010674587573385763
+all,vacancies_lag_27,0.0009648976597800234
+all,vacancies_lag_29,0.000963518858464293
+all,vacancies_lag_8,0.0009141440594710274
+all,month,0.0009134490644817966
+all,vacancies_lag_6,0.0008819710868304561
+all,vacancies_lag_22,0.0008709327129354172
+all,day_of_month,0.0008470349170934847
+all,days_to_month_end,0.00074945526365681
+all,vacancies_lag_13,0.0007473678478773643
+all,vacancies_lag_12,0.0006893641508346556
+all,vacancies_lag_18,0.0006742866856520751
+all,vacancies_lag_20,0.0006613050785197628
+all,vacancies_lag_26,0.0006592247659671511
+all,vacancies_lag_24,0.0006583437364615826
+all,vacancies_lag_25,0.0006540298822297338
+all,vacancies_lag_3,0.0006477787434515693
+all,vacancies_lag_9,0.0006384315303031095
+all,vacancies_lag_2,0.0006273022914225755
+all,vacancies_lag_11,0.0006106886873935066
+all,vacancies_lag_4,0.0006073652550583299
+all,vacancies_lag_23,0.0006037296436277269
+all,vacancies_lag_16,0.000603515321852419
+all,vacancies_lag_19,0.0005916323833440499
+all,vacancies_lag_30,0.0005832422925581474
+all,vacancies_lag_10,0.0005642597640897466
+all,vacancies_lag_5,0.0005455546021796217
+all,vacancies_lag_17,0.0005264868051171701
+all,segment_Prince Edward Island,0.0005089555033801219
+all,segment_Nunavut,0.0005052160008246049
+all,segment_Not classified,0.0002822224426532904
+all,segment_Northwest Territories,0.0001321259108663475
+all,segment_type_occupation,0.00010737461888709971
+all,segment_type_province,0.00010260132352257532
+all,segment_Newfoundland and Labrador,8.94385791030793e-05
+all,segment_Manufacturing and utilities,6.104061581207123e-05
+all,segment_Natural resources and agriculture,5.034736447495027e-05
+all,segment_Nova Scotia,2.721043601906978e-05
+all,segment_Yukon,2.6467643855104675e-05
+all,segment_Québec,2.5617654881812023e-05
+all,segment_New Brunswick,1.905233228187696e-05
+all,"segment_Art, culture, recreation and sport",1.599302337082145e-05
+all,"segment_Education, law, social, community and government",1.5145182315444202e-05
+all,segment_Saskatchewan,1.0295321829804909e-05
+all,segment_Legislative and senior management,8.679653798339844e-06
+all,segment_Natural and applied sciences,5.849464029835908e-06
+all,segment_British Columbia,5.490645929826286e-06
+all,segment_Manitoba,4.718565635241235e-06
+all,segment_Health,4.369640343393799e-06
+all,segment_Ontario,3.026341947748191e-06
+all,segment_Sales and service,2.721086413605217e-06
+all,"segment_Business, finance and administration",2.0381450189207295e-06
+all,"segment_Trades, transport and equipment operators",1.5245399318850212e-06
+all,segment_Alberta,1.1032647105657439e-06

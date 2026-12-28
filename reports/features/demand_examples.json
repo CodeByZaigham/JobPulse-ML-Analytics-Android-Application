@@ -1,0 +1,70 @@
+{
+  "target": "vacancies",
+  "horizon_days": 1,
+  "history_oldest_first": [
+    "vacancies_lag_30",
+    "vacancies_lag_29",
+    "vacancies_lag_28",
+    "vacancies_lag_27",
+    "vacancies_lag_26",
+    "vacancies_lag_25",
+    "vacancies_lag_24",
+    "vacancies_lag_23",
+    "vacancies_lag_22",
+    "vacancies_lag_21",
+    "vacancies_lag_20",
+    "vacancies_lag_19",
+    "vacancies_lag_18",
+    "vacancies_lag_17",
+    "vacancies_lag_16",
+    "vacancies_lag_15",
+    "vacancies_lag_14",
+    "vacancies_lag_13",
+    "vacancies_lag_12",
+    "vacancies_lag_11",
+    "vacancies_lag_10",
+    "vacancies_lag_9",
+    "vacancies_lag_8",
+    "vacancies_lag_7",
+    "vacancies_lag_6",
+    "vacancies_lag_5",
+    "vacancies_lag_4",
+    "vacancies_lag_3",
+    "vacancies_lag_2",
+    "vacancies_lag_1"
+  ],
+  "other_inputs": [
+    "vacancies_mean_7",
+    "vacancies_std_7",
+    "vacancies_mean_14",
+    "vacancies_std_14",
+    "day_of_week",
+    "month"
+  ],
+  "group_keys": [
+    "segment_type",
+    "segment"
+  ],
+  "segments": 24,
+  "examples": 24840,
+  "splits": {
+    "train": {
+      "first": "2024-01-31",
+      "last": "2026-01-31",
+      "days": 732,
+      "rows": 17568
+    },
+    "validation": {
+      "first": "2026-02-01",
+      "last": "2026-06-30",
+      "days": 150,
+      "rows": 3600
+    },
+    "test": {
+      "first": "2026-07-01",
+      "last": "2026-11-30",
+      "days": 153,
+      "rows": 3672
+    }
+  }
+}

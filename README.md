@@ -1,63 +1,102 @@
-# JobPulse-ML-Analytics-Android-Application
-End-to-end machine learning project on Canadian job market data: preprocessing, exploratory data analysis, Random Forest forecasting, delivered through a native Android dashboard built in Java and Kotlin.
+# JobPulse
 
-## Progress
+JobPulse is a university Big Data project exploring Canada Job Bank postings and forecasting daily hiring demand. It covers data quality, cleaning, feature engineering, exploratory analysis, four forecasting baselines and Random Forest. LSTM, FastAPI and the native Kotlin Android client remain future work.
 
-| Stage | Status |
-|-------|--------|
-| Data quality profiling | done |
-| Cleaning | done |
-| Feature engineering | done |
-| Exploratory data analysis | done |
-| Random Forest forecasting | next |
-| Android dashboard | planned |
+## Full export results
 
-## Run it
+The local CSV covers **January 1, 2024 through November 30, 2026**. The pipeline retained **2,549,649 postings advertising 3,900,059 vacancies**.
+
+| Stage | Result | Evidence |
+|---|---|---|
+| Raw profile | 2,673,581 rows and 65 columns | [Field profile](reports/data_quality/column_profile.csv) |
+| Cleaning | 417,959 missing IDs, 0 duplicate IDs removed, 123,932 content duplicates removed | [Cleaning summary](reports/cleaning/cleaning_summary.json) and [monthly audit](reports/cleaning/monthly_audit.csv) |
+| Posting features | 56 cleaned columns and 52 additional features | [Feature summary](reports/features/feature_summary.json) |
+| Daily demand | 1,065 days across 13 provinces and territories and 11 occupation groups, including unclassified | [Feature catalogue](docs/feature_catalogue.md) |
+| Forecast preparation | 24,840 examples with a 30-day history and next-day vacancy target | [Split dates and inputs](reports/features/demand_examples.json) |
+
+[Read the full exploratory analysis](reports/eda/EDA_REPORT.md) or view the [daily counts](reports/eda/tables/daily_postings.csv).
+
+![Daily vacancies and seven-day average](reports/eda/figures/16_daily_vacancies.png)
+
+### Data quality and interpretation
+
+- The June–September 2024 records lack snapshot IDs. Treating blank IDs as duplicates removed almost four months of history. The corrected pipeline checks reported IDs only and compares content for all records. It retains 417,955 more postings than the previous rule.
+- October 2024 alone accounts for 50,143 duplicate-content removals. A match means all fields except the ID were identical. Without employer identifiers we cannot tell whether every such match represented the same underlying job.
+- The two largest daily vacancy counts occurred July 1, 2026 (13,200) and October 31, 2026 (20,891). On July 1, 120 postings each advertised 100 vacancies. On October 31, external Québec postings titled “harvesting labourers” accounted for 14,010 openings. Both days remain in the data. Large batches can dominate forecasting errors and may reflect publication timing.
+- The province view excludes 706 postings with missing province. Occupation totals include these postings. The views overlap and must be analysed separately.
+
+## Reproduce on Linux
+
+Place the original CSV in `data/raw/`. See [local files](data/README.md) and the [data dictionary](docs/data_dictionary.md). Run the following from the repository root. The project wrapper uses the current drive for the managed Python installation, virtual environment, package caches, temporary files and plot configuration. It leaves OS swap settings unchanged.
+
+With `uv` available, run these setup commands **only for a fresh checkout**.
 
 ```bash
-pip install -r requirements.txt
-python run_pipeline.py --input data/raw/canadian_job_market_data.csv
-pytest
+bash scripts/local.sh uv python install 3.12 --no-bin
+bash scripts/local.sh uv venv --python 3.12 --managed-python .venv
+bash scripts/local.sh uv pip install --python .venv/bin/python --only-binary :all: -r requirements-py312.lock
 ```
 
-`.csv`, `.xlsx` and `.parquet` inputs work. CSV is recommended for the full data.
+The lock file records the versions tested with Python 3.12.16 on Linux. The broader dependency ranges remain in `requirements.txt`. For an existing environment, start here.
 
-## Layout
-
-```
-src/data/        chunked loading and column names
-src/quality/     profile of the raw export
-src/cleaning/    one module per problem, joined by pipeline.py
-src/features/    feature groups and the daily demand panel
-src/eda/         charts, tables and the generated report
-tests/           cleaning and feature tests
-docs/            data dictionary and feature catalogue
-reports/         outputs from the sample run
+```bash
+bash scripts/local.sh uv pip check
+bash scripts/local.sh python -m pytest -q
+bash scripts/local.sh python run_pipeline.py --input data/raw/Canada_Job_Postings_2024_2026.csv --chunksize 50000
+bash scripts/local.sh python -m src.features.prepare_demand
+bash scripts/local.sh python -m scripts.verify_export
 ```
 
-## First findings (sample of 6,611 rows, January 2026)
+The pipeline refreshes the generated reports and Parquet files. Forecast preparation is a separate data-only step. Its default split dates apply to this export. The final audit independently reads the CSV, compares daily counts against the saved tables and checks every history window. It expects the full named export.
 
-The full report with charts is in [`reports/eda/EDA_REPORT.md`](reports/eda/EDA_REPORT.md).
+## Forecast daily vacancies
 
-- 57 repeated postings removed; 34 wrong pay periods corrected, 4 filled in, 6 left unresolved
-- Median full-time equivalent salary is $55,000, with a long right tail
-- TEER level explains far more of the salary differences (epsilon squared 0.41) than province (0.04)
-- Ontario, Québec and British Columbia hold 68.6% of postings
-- Few postings appear on weekends (8.4%)
+[Read the forecasting report](reports/forecasting/FORECAST_REPORT.md) or
+[compare the test results by segment](reports/forecasting/test_metrics.csv).
 
-These describe one month of a sample, so expect them to move on the full data.
+The target is the number of vacancies advertised on the next day for one
+province, territory or occupational group. The four benchmarks use yesterday,
+last week, the preceding seven-day mean or the median of the last four matching
+weekdays. All methods receive the same 30-day history and target dates.
 
-## Performance
+For an environment created before forecasting was added, update the project
+packages with the install command above. After generating the prepared examples,
+run these commands in order.
 
-Tested with a synthetic file of 10,00,000 rows (the sample repeated, built by
-`scripts/make_synthetic_data.py`), CSV input, on a 2 CPU Linux machine:
+```bash
+bash scripts/local.sh python -m src.forecasting.train
+bash scripts/local.sh python -m src.forecasting.evaluate
+bash scripts/local.sh python -m src.forecasting.predict
+bash scripts/local.sh python -m src.forecasting.report
+```
 
-| Stage | Time |
-|-------|------|
-| Data quality profile | about 13 s |
-| Cleaning (chunks of 1,00,000 rows) | about 83 s |
-| Feature engineering | about 10 s |
-| EDA | about 24 s |
+1. Training checks every training and validation window against the source panel.
+   It selects by validation MAE, then refits the selected forest on both periods.
+   The fitted one-hot encoder and estimator are bundled in
+   `models/random_forest/model.joblib`. Only load trusted local artifacts.
+   [Metadata](models/random_forest/metadata.json) includes the version, settings,
+   cutoff and checksum. The binary stays local.
+2. Evaluation checks test windows and scores the frozen model. Actual counts
+   through yesterday are available for each prediction. The forest weights stay
+   fixed from July through November. Keep those dates out of future tuning.
+3. Prediction uses the latest 30 observed days in each series. The
+   [next-day file](reports/forecasting/next_day.csv) is dated relative to the end
+   of this export. It is a historical estimate without a verified outcome.
+4. Reporting regenerates the Markdown comparison and charts from saved results.
 
-The whole run took a little over 2 minutes and peaked near 2.8 GB of memory. Real data
-with more distinct values may need somewhat more.
+The forest uses one-hot segment identifiers, 30 raw lags, 7- and 14-day means
+and standard deviations, change between the last two weeks, four-week weekday
+statistics, weekday, month, day of month and days until month end. These are
+recomputed from the date and history at prediction time. No same-day posting
+counts, salary statistics or full-export shares enter the model.
+
+## Source layout
+
+| Directory | Purpose |
+|---|---|
+| `src/data/` and `src/quality/` | Load the export, standardize headers and profile raw values |
+| `src/cleaning/` | Remove duplicates across batches and normalize fields |
+| `src/features/` | Compute population statistics, engineer posting features in batches and prepare daily histories |
+| `src/forecasting/` | Select, fit, score and compare one-day-ahead vacancy forecasts |
+| `src/eda/` | Generate figures, tables and the report |
+| `tests/` | Check cleaning, batch consistency, timeline boundaries and future-data isolation |

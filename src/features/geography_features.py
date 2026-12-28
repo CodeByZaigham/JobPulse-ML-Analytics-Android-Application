@@ -21,9 +21,4 @@ def add_geography_features(frame: pd.DataFrame) -> pd.DataFrame:
     # Canada Post marks rural areas with a 0 as the second character
     frame["is_rural"] = postal.str[1].eq("0").astype("Int8")
 
-    for column in ("province", "city", "economic_region"):
-        share = frame[column].value_counts(normalize=True)
-        frame[f"{column}_posting_share"] = frame[column].map(share).astype("float64")
-
-    frame["is_major_city"] = (frame["city_posting_share"] >= MAJOR_CITY_SHARE).astype("int8")
     return frame

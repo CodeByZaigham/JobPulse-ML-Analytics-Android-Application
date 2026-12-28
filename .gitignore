@@ -16,3 +16,9 @@ venv/
 
 # holds individual rows of the dataset
 reports/data_quality/suspicious_salaries.csv
+
+# Project-local Python, caches and temporary files
+.jobpulse/
+
+# Locally trained estimators and per-row backtest predictions
+models/random_forest/*.joblib

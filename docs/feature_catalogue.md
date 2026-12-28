@@ -1,6 +1,6 @@
 # Feature catalogue
 
-Built by `src/features/`. A field that is blank in the source stays blank in the feature.
+Built by `src/features/`. Missing inputs usually remain unknown. Postings without an occupation code enter the `Not classified` group.
 
 ## Salary (all derived from pay: exclude when predicting salary)
 
@@ -71,3 +71,33 @@ forecast it (use `median_salary_lag_1`).
 
 The `*_posting_share` and group-median features are computed on the whole dataset. For an
 honest test score, recompute them from the training split only.
+
+## Forecast examples (`demand_examples.parquet`)
+
+Run `python -m src.features.prepare_demand` after generating the daily panel.
+This independent preparation step assumes the previous day’s totals are available
+before each new day. It creates examples without fitting any model or scaler.
+
+- `date` is the target day. `vacancies` is its label. Use `segment_type` and
+  `segment` together to identify the series.
+- `vacancies_lag_30` through `vacancies_lag_1` are the 30 most recent complete
+  days in oldest-to-newest order. The first 30 days of each series supply history.
+- The remaining six numeric inputs are the 7- and 14-day means and sample standard
+  deviations of those earlier counts, target weekday (Monday = 0) and month.
+- The raw panel retains missing historical values and missing salaries. The
+  examples exclude salary, same-day postings, global posting statistics and
+  any rows without a complete history. A segment with no postings on a covered
+  day has zero recorded demand. A day missing across the export needs investigation.
+- Province and occupation totals overlap. The occupation view includes the
+  unclassified group. The province view excludes 706 postings with no province.
+  Do not add these views together.
+- `split` is assigned by target date for all series. Training ends January 31,
+  2026. Validation runs February through June 2026. Testing runs July through
+  November 2026. Change cutoffs with `--validation-start` and `--test-start`.
+- This supports rolling **one-day-ahead** evaluation. During validation and testing,
+  only already observed days can enter the next window. A multi-day forecast
+  from a single date cannot use later actual values.
+- Keep the test period separate from model selection. Fit any future scaling
+  only on training data. Never use the split name or target as a predictor.
+
+See [the exact input names and split counts](../reports/features/demand_examples.json).

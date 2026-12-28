@@ -1,6 +1,6 @@
 """Run the whole project up to EDA: profile, clean, engineer features, analyse.
 
-Usage:  python run_pipeline.py --input data/raw/canadian_job_market_data.csv
+Usage:  python run_pipeline.py --input data/raw/Canada_Job_Postings_2024_2026.csv
 """
 import argparse
 import time
@@ -20,9 +20,9 @@ def main() -> None:
     args = parser.parse_args()
 
     steps = [
-        ("profile", lambda: profile.profile(args.input)),
+        ("profile", lambda: profile.profile(args.input, chunksize=args.chunksize)),
         ("clean", lambda: cleaning.run(args.input, CLEAN_FILE, args.chunksize)),
-        ("features", build_features.run),
+        ("features", lambda: build_features.run(chunksize=args.chunksize, return_frame=False)),
         ("eda", run_eda.run),
     ]
     for name, step in steps:

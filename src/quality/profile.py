@@ -10,13 +10,10 @@ from collections import Counter
 
 import pandas as pd
 
-from src.config import MISSING_TOKENS, REPORTS_DIR, SALARY_PLAUSIBLE_RANGE
+from src.config import CHUNK_SIZE, MISSING_TOKENS, REPORTS_DIR, SALARY_PLAUSIBLE_RANGE
 from src.data.loader import iter_chunks
 
-MAX_TRACKED_VALUES = 50_000
-
-
-def profile(path, out_dir=REPORTS_DIR / "data_quality") -> pd.DataFrame:
+def profile(path, out_dir=REPORTS_DIR / "data_quality", chunksize=CHUNK_SIZE) -> pd.DataFrame:
     total = 0
     missing = Counter()
     values: dict[str, Counter] = {}
@@ -24,15 +21,16 @@ def profile(path, out_dir=REPORTS_DIR / "data_quality") -> pd.DataFrame:
     source_rows = Counter()
     suspicious = []
 
-    for chunk in iter_chunks(path):
+    for chunk in iter_chunks(path, chunksize):
         total += len(chunk)
         is_missing = chunk.apply(lambda s: s.str.strip().isin(MISSING_TOKENS))
         missing.update(is_missing.sum().to_dict())
         for column in chunk.columns:
             counter = values.setdefault(column, Counter())
             counts = chunk.loc[~is_missing[column], column].value_counts()
-            if len(counter) < MAX_TRACKED_VALUES:
-                counter.update(counts.to_dict())
+            # Stopping at a cardinality threshold biases both counts and modes
+            # toward early months, especially for titles and identifiers.
+            counter.update(counts.to_dict())
         for flag in by_source:
             rows = chunk["is_external"].str.strip() == flag
             source_rows[flag] += int(rows.sum())
@@ -45,13 +43,15 @@ def profile(path, out_dir=REPORTS_DIR / "data_quality") -> pd.DataFrame:
         odd = (amount < low) | (amount > high)
         suspicious.append(chunk.loc[odd, ["snapshot_id", "job_title", "salary_per",
                                           "salary_min", "salary_max"]])
+        print(f"Profiled {total:,} input rows", flush=True)
 
     columns = pd.DataFrame({
         "column": list(values),
         "missing_count": [missing[c] for c in values],
         "missing_pct": [round(100 * missing[c] / total, 2) for c in values],
         "distinct_values": [len(values[c]) for c in values],
-        "most_common": [values[c].most_common(1)[0][0] if values[c] else "" for c in values],
+        "most_common": [values[c].most_common(1)[0][0] if values[c] and c != "snapshot_id"
+                        else "" for c in values],
     })
     columns["constant_or_empty"] = columns["distinct_values"] <= 1
 
@@ -72,4 +72,6 @@ def profile(path, out_dir=REPORTS_DIR / "data_quality") -> pd.DataFrame:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--input", required=True)
-    profile(parser.parse_args().input)
+    parser.add_argument("--chunksize", type=int, default=CHUNK_SIZE)
+    args = parser.parse_args()
+    profile(args.input, chunksize=args.chunksize)

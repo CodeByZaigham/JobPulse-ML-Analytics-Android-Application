@@ -19,7 +19,7 @@ EDUCATION_SHORT = dict(zip(EDUCATION_LEVELS, [
 
 def group_table(frame, by) -> pd.DataFrame:
     """Median and quartiles of annual salary per group, ignoring very small groups."""
-    grouped = frame.dropna(subset=[SALARY]).groupby(by, observed=True)[SALARY]
+    grouped = frame[[by, SALARY]].dropna(subset=[SALARY]).groupby(by, observed=True)[SALARY]
     table = pd.DataFrame({"postings": grouped.size(), "p25": grouped.quantile(.25),
                           "median": grouped.median(), "p75": grouped.quantile(.75)})
     return table[table["postings"] >= MIN_N].sort_values("median", ascending=False)
@@ -88,7 +88,7 @@ def _requirements(frame, figures, tables):
     parts = []
     for column, order in (("education", EDUCATION_LEVELS), ("experience", EXPERIENCE_YEARS)):
         table = group_table(frame, column)
-        table = table.loc[sorted(table.index, key=order.get)]
+        table = table.loc[sorted(table.index, key=lambda label: order.get(label, np.inf))]
         table.round(0).to_csv(tables / f"salary_by_{column}.csv")
         if column == "education":
             table = table.rename(index=EDUCATION_SHORT)
@@ -103,7 +103,8 @@ def _requirements(frame, figures, tables):
 
 
 def _province_by_occupation(frame, figures, tables):
-    data = frame[frame["noc_broad_name"] != "Not classified"]
+    data = frame.loc[frame["noc_broad_name"] != "Not classified",
+                     ["province", "noc_broad_name", SALARY]]
     groups = data.groupby(["province", "noc_broad_name"], observed=True)[SALARY]
     medians = groups.median().where(groups.count() >= MIN_N).unstack()
     medians = medians.dropna(how="all").dropna(axis=1, how="all")
@@ -129,9 +130,10 @@ def _province_by_occupation(frame, figures, tables):
 def _tests(frame) -> list[dict]:
     """Non-parametric tests, because salary is skewed. Effect size matters more than p."""
     results = []
-    data = frame.dropna(subset=[SALARY])
-    for column in ("province", "noc_broad_name", "noc_teer", "employment_term"):
-        groups = [g[SALARY].to_numpy() for _, g in data.groupby(column, observed=True) if len(g) >= MIN_N]
+    factors = ["province", "noc_broad_name", "noc_teer", "employment_term"]
+    data = frame[[*factors, "is_external", SALARY]].dropna(subset=[SALARY])
+    for column in factors:
+        groups = [g.to_numpy() for _, g in data.groupby(column, observed=True)[SALARY] if len(g) >= MIN_N]
         if len(groups) > 1:
             h, p = stats.kruskal(*groups)
             results.append({"test": "Kruskal-Wallis", "factor": column, "statistic": h, "p_value": p,

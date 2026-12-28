@@ -95,5 +95,8 @@ def iter_chunks(path, chunksize: int = CHUNK_SIZE) -> Iterator[pd.DataFrame]:
     else:
         raise ValueError(f"Unsupported file type: {suffix}")
 
-    for chunk in chunks:
-        yield standardise_columns(chunk).reset_index(drop=True)
+    try:
+        for chunk in chunks:
+            yield standardise_columns(chunk).reset_index(drop=True)
+    finally:
+        chunks.close()

@@ -35,12 +35,19 @@ def add_salary_features(frame: pd.DataFrame) -> pd.DataFrame:
     frame["log_annual_salary"] = np.log1p(middle)
     frame["salary_band"] = pd.cut(middle, BAND_EDGES, labels=BAND_LABELS, right=False)
 
-    frame["salary_vs_noc_median"] = middle / _group_median(frame, "noc21_code")
-    frame["salary_vs_province_median"] = middle / _group_median(frame, "province")
-    groups = frame.groupby("noc21_code", observed=True)["annual_salary_mid"]
-    frame["salary_pct_rank_in_noc"] = groups.rank(pct=True).where(
-        groups.transform("count") >= MIN_GROUP_SIZE)
-
     weekly_hours = (frame["weekly_hours_min"] + frame["weekly_hours_max"]) / 2
     frame["weekly_pay_estimate"] = frame["hourly_salary_mid"] * weekly_hours
     return frame
+
+
+def salary_comparisons(frame: pd.DataFrame) -> pd.DataFrame:
+    """Compare each posting with all salaries in its group across the export."""
+    middle = frame["annual_salary_mid"]
+    result = pd.DataFrame(index=frame.index)
+    result["salary_vs_noc_median"] = middle / _group_median(frame, "noc21_code")
+    result["salary_vs_province_median"] = middle / _group_median(frame, "province")
+    groups = frame.groupby("noc21_code", observed=True)["annual_salary_mid"]
+    result["salary_pct_rank_in_noc"] = groups.rank(pct=True).where(
+        groups.transform("count") >= MIN_GROUP_SIZE)
+
+    return result

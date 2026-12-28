@@ -43,8 +43,8 @@ def add_job_features(frame: pd.DataFrame) -> pd.DataFrame:
     frame["is_full_time"] = _nullable_equals(frame["employment_type"], "Full time")
     frame["is_permanent"] = _nullable_equals(frame["employment_term"], "Permanent employment")
     frame["is_seasonal"] = _nullable_equals(frame["employment_term"], "Seasonal employment")
-    frame["term_duration_days"] = (frame["term_end_date"] - frame["term_start_date"]).dt.days
-    frame["days_until_start"] = (frame["term_start_date"] - frame["first_posting_date"]).dt.days
+    frame["term_duration_days"] = (frame["term_end_date"] - frame["term_start_date"]).dt.days.astype("Int32")
+    frame["days_until_start"] = (frame["term_start_date"] - frame["first_posting_date"]).dt.days.astype("Int32")
 
     frame["weekly_hours_mid"] = (frame["weekly_hours_min"] + frame["weekly_hours_max"]) / 2
     frame["is_full_time_hours"] = (

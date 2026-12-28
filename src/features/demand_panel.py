@@ -12,7 +12,7 @@ WINDOWS = (7, 14)
 def _panel(frame: pd.DataFrame, segment_column: str, segment_type: str) -> pd.DataFrame:
     daily = (frame.dropna(subset=["first_posting_date", segment_column])
              .groupby([segment_column, "first_posting_date"], observed=True)
-             .agg(postings=("snapshot_id", "size"),
+             .agg(postings=("vacancy_count", "size"),
                   vacancies=("vacancy_count", "sum"),
                   median_annual_salary=("annual_salary_mid", "median")))
     calendar = pd.date_range(frame["first_posting_date"].min(),
@@ -35,7 +35,7 @@ def _panel(frame: pd.DataFrame, segment_column: str, segment_type: str) -> pd.Da
 
     daily = daily.reset_index()
     daily.insert(0, "segment_type", segment_type)
-    daily["day_of_week"] = daily["date"].dt.dayofweek
+    daily["day_of_week"] = daily["date"].dt.day_of_week
     daily["month"] = daily["date"].dt.month
     return daily
 

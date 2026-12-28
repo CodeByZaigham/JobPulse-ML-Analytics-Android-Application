@@ -1,14 +1,15 @@
 {
-  "rows_in": 6611,
-  "rows_out": 6554,
+  "rows_in": 2673581,
+  "rows_out": 2549649,
+  "missing_snapshot_ids": 417959,
   "removed_duplicate_ids": 0,
-  "removed_duplicate_content": 57,
+  "removed_duplicate_content": 123932,
   "salary_status": {
-    "missing": 3,
-    "ok": 6507,
-    "period_corrected": 34,
-    "period_inferred": 4,
-    "unresolved": 6
+    "missing": 695989,
+    "ok": 1838434,
+    "period_corrected": 11256,
+    "period_inferred": 1438,
+    "unresolved": 2532
   },
   "dropped_constant_or_empty_columns": [
     "benefit_bonus",
@@ -16,7 +17,6 @@
     "benefit_commission",
     "benefit_dental",
     "benefit_disability",
-    "benefit_gratuity",
     "benefit_group_insurance",
     "benefit_life_insurance",
     "benefit_medical",
@@ -27,8 +27,7 @@
     "benefit_resp",
     "benefit_rrsp",
     "benefit_vision",
-    "term_telework",
-    "various_location"
+    "term_telework"
   ],
-  "columns_out": 54
+  "columns_out": 56
 }

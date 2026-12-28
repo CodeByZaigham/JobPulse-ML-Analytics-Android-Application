@@ -1,66 +1,66 @@
 column,missing_count,missing_pct,distinct_values,most_common,constant_or_empty
-snapshot_id,0,0.0,6611,15186620,False
-job_title,0,0.0,2203,cook,False
-original_job_title,4158,62.9,1984,Sales Representative,False
-noc2016_code,56,0.85,391,6322,False
-noc2016_name,56,0.85,391,Cooks,False
-noc21_code,56,0.85,407,63200,False
-noc21_name,56,0.85,407,Cooks,False
+snapshot_id,417959,15.63,2255622,,False
+job_title,13,0.0,28003,cook,False
+original_job_title,1401356,52.41,373998,work english writing editor,False
+noc2016_code,20171,0.75,545,6421,False
+noc2016_name,20171,0.75,500,Retail salespersons,False
+noc21_code,18567,0.69,521,64100,False
+noc21_name,18567,0.69,516,Retail salespersons and visual merchandisers,False
 is_external,0,0.0,2,1,False
-first_posting_date,0,0.0,31,2026-01-06,False
-vacancy_count,0,0.0,37,1,False
-official_language,2482,37.54,4,English,False
-education,3895,58.92,11,Secondary (high) school graduation certificate,False
-experience,3895,58.92,7,No experience,False
-government_type,3944,59.66,4,Not a government entity,False
-placement_agency,3895,58.92,2,No,False
-naics_industry,3895,58.92,25,Accommodation and food services,False
-province,0,0.0,13,Ontario,False
-city,171,2.59,1118,Toronto,False
-postal_code,3425,51.81,2797,R9A1K4,False
-economic_region,171,2.59,75,Toronto Region,False
-various_location,0,0.0,1,No,True
-employment_type,171,2.59,3,Full time,False
-employment_term,1411,21.34,4,Permanent employment,False
-term_start_date,5708,86.34,128,2026-01-19,False
-term_end_date,6474,97.93,46,2026-08-07,False
-term_oncall,3895,58.92,2,No,False
-term_overtime,3895,58.92,2,No,False
-term_day,3895,58.92,2,Yes,False
-term_evening,3895,58.92,2,No,False
-term_shift,3895,58.92,2,No,False
-term_weekend,3895,58.92,2,No,False
-term_night,3895,58.92,2,No,False
-term_telework,3895,58.92,1,No,True
-term_early,3895,58.92,2,No,False
-term_flex,3895,58.92,2,No,False
-term_morning,3895,58.92,2,No,False
-term_tbd,3895,58.92,2,No,False
-salary_detail,3,0.05,2534,$20.00 hourly,False
-salary_per,7,0.11,6,Hour,False
-salary_min,3,0.05,1332,20,False
-salary_max,3,0.05,1434,20,False
-benefit_collective,3895,58.92,1,No,True
-benefit_bonus,3895,58.92,1,No,True
-benefit_disability,3895,58.92,1,No,True
-benefit_gratuity,3895,58.92,1,No,True
-benefit_medical,3895,58.92,1,No,True
-benefit_mileage,3895,58.92,1,No,True
-benefit_piecework,3895,58.92,1,No,True
-benefit_commission,3895,58.92,1,No,True
-benefit_resp,3895,58.92,1,No,True
-benefit_dental,3895,58.92,1,No,True
-benefit_group_insurance,3895,58.92,1,No,True
-benefit_life_insurance,3895,58.92,1,No,True
-benefit_pension,3895,58.92,1,No,True
-benefit_rrsp,3895,58.92,1,No,True
-benefit_vision,3895,58.92,1,No,True
-benefit_other,3895,58.92,1,No,True
-commission_per,6594,99.74,4,sale,False
-commission_type,6594,99.74,2,Percentage,False
-hours_per,3895,58.92,4,Week,False
-hours_min,3390,51.28,77,40,False
-hours_max,3390,51.28,82,40,False
+first_posting_date,0,0.0,1065,2024/10/17,False
+vacancy_count,0,0.0,147,1,False
+official_language,2323335,86.9,4,English,False
+education,1771872,66.27,11,Secondary (high) school graduation certificate,False
+experience,1771903,66.27,7,1 year to less than 2 years,False
+government_type,1782175,66.66,4,Not a government entity,False
+placement_agency,1771872,66.27,2,No,False
+naics_industry,1771872,66.27,27,Accommodation and food services,False
+province,712,0.03,13,Ontario,False
+city,37807,1.41,6461,Toronto,False
+postal_code,1609242,60.19,107417,J2B1C1,False
+economic_region,37807,1.41,76,Toronto Region,False
+various_location,0,0.0,2,No,False
+employment_type,474461,17.75,3,Full time,False
+employment_term,909042,34.0,4,Permanent employment,False
+term_start_date,2485316,92.96,1617,2026/06/01,False
+term_end_date,2661271,99.54,1928,2026/07/31,False
+term_oncall,1771872,66.27,2,No,False
+term_overtime,1771872,66.27,2,No,False
+term_day,1771872,66.27,2,Yes,False
+term_evening,1771872,66.27,2,No,False
+term_shift,1771872,66.27,2,No,False
+term_weekend,1771872,66.27,2,No,False
+term_night,1771872,66.27,2,No,False
+term_telework,1771872,66.27,1,No,True
+term_early,1771872,66.27,2,No,False
+term_flex,1771872,66.27,2,No,False
+term_morning,1771872,66.27,2,No,False
+term_tbd,1771872,66.27,2,No,False
+salary_detail,783673,29.31,111733,$20.00 hourly,False
+salary_per,792546,29.64,6,Hour,False
+salary_min,791051,29.59,35612,20,False
+salary_max,791051,29.59,37642,20,False
+benefit_collective,1771872,66.27,1,No,True
+benefit_bonus,1771872,66.27,1,No,True
+benefit_disability,1771872,66.27,1,No,True
+benefit_gratuity,1771872,66.27,2,No,False
+benefit_medical,1771872,66.27,1,No,True
+benefit_mileage,1771872,66.27,1,No,True
+benefit_piecework,1771872,66.27,1,No,True
+benefit_commission,1771872,66.27,1,No,True
+benefit_resp,1771872,66.27,1,No,True
+benefit_dental,1771872,66.27,1,No,True
+benefit_group_insurance,1771872,66.27,1,No,True
+benefit_life_insurance,1771872,66.27,1,No,True
+benefit_pension,1771872,66.27,1,No,True
+benefit_rrsp,1771872,66.27,1,No,True
+benefit_vision,1771872,66.27,1,No,True
+benefit_other,1771872,66.27,1,No,True
+commission_per,2668214,99.8,5,sale,False
+commission_type,2668215,99.8,2,Percentage,False
+hours_per,1771872,66.27,4,Week,False
+hours_min,1654464,61.88,607,40,False
+hours_max,1654464,61.88,626,40,False
 has_fixed_work_hours,0,0.0,2,No,False
-work_from_time,6499,98.31,17,08:00:00,False
-work_to_time,6499,98.31,24,17:00:00,False
+work_from_time,2645813,98.96,111,08:00,False
+work_to_time,2645813,98.96,110,17:00,False

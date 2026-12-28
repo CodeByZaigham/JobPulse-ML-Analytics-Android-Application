@@ -20,9 +20,16 @@ from src.cleaning.text_fields import clean_location, clean_noc, clean_titles
 from src.config import CHUNK_SIZE, CLEAN_FILE, REPORTS_DIR
 from src.data.loader import iter_chunks
 
-# Keep these even if a sample happens to hold a single value
-ALWAYS_KEEP = {"province", "is_external", "first_posting_date", "vacancy_count",
-               "salary_status", "salary_outlier", "postal_province_mismatch"}
+# Feature engineering and EDA reference these even if a sample contains only
+# one value or has no reported values (e.g. language in early 2024).
+ALWAYS_KEEP = {
+    "snapshot_id", "province", "is_external", "first_posting_date", "vacancy_count",
+    "salary_status", "salary_outlier", "postal_province_mismatch", "annual_salary_min",
+    "annual_salary_max", "annual_salary_mid", "hourly_salary_mid", "weekly_hours_min",
+    "weekly_hours_max", "noc21_code", "noc21_name", "job_title", "original_job_title",
+    "postal_code", "city", "economic_region", "education", "experience", "employment_type",
+    "employment_term", "term_start_date", "term_end_date", "official_language",
+}
 
 
 def clean_chunk(chunk: pd.DataFrame) -> pd.DataFrame:
@@ -78,6 +85,7 @@ def run(input_path, output_path=CLEAN_FILE, chunksize: int = CHUNK_SIZE,
             if writer is None:
                 writer = pq.ParquetWriter(temporary, table.schema)
             writer.write_table(table.cast(writer.schema))
+            print(f"Cleaned {rows_in:,} input rows, kept {rows_out:,}", flush=True)
     finally:
         if writer is not None:
             writer.close()
@@ -100,6 +108,7 @@ def run(input_path, output_path=CLEAN_FILE, chunksize: int = CHUNK_SIZE,
     summary = {
         "rows_in": rows_in,
         "rows_out": rows_out,
+        "missing_snapshot_ids": deduplicate.missing_ids,
         "removed_duplicate_ids": deduplicate.removed_duplicate_ids,
         "removed_duplicate_content": deduplicate.removed_duplicate_content,
         "salary_status": dict(sorted(salary_status.items())),

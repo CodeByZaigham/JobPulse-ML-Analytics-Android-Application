@@ -62,6 +62,36 @@ def test_duplicates_are_found_across_chunks():
     assert deduplicate.removed_duplicate_content == 1
 
 
+@pytest.mark.parametrize("missing", ["", "   ", " NA ", "N/A", "*No data", None, pd.NA])
+def test_missing_ids_never_identify_a_posting(missing):
+    deduplicate = Deduplicator()
+    rows = make_rows(*[{"Job Title": title} for title in ["A", "B", "C", "A"]])
+    rows["snapshot_id"] = missing
+    assert deduplicate(rows.iloc[:2])["job_title"].tolist() == ["A", "B"]
+    assert deduplicate(rows.iloc[2:])["job_title"].tolist() == ["C"]
+    assert deduplicate.missing_ids == 4
+    assert deduplicate.removed_duplicate_ids == 0
+    assert deduplicate.removed_duplicate_content == 1
+    assert not deduplicate._seen_ids
+
+
+@pytest.mark.parametrize("size", [1, 2, 20])
+def test_csv_mixed_ids_and_content(tmp_path, size):
+    rows = make_rows(*[{"WIC Job Location Snapshot ID": key, "Job Title": title}
+                       for key, title in [("", "A"), ("", "B"), ("01", "C"),
+                                          (" 01 ", "D"), ("2", "A"), ("NA", "C")]])
+    source = tmp_path / "mixed.csv"
+    target = tmp_path / "mixed.parquet"
+    rows.to_csv(source, index=False)
+    summary = run(source, target, chunksize=size, report_dir=tmp_path)
+    assert summary["missing_snapshot_ids"] == 3
+    assert summary["removed_duplicate_ids"] == 1
+    assert summary["removed_duplicate_content"] == 2
+    cleaned = pd.read_parquet(target)
+    assert cleaned["snapshot_id"].isna().tolist() == [True, True, False]
+    assert cleaned["job_title"].tolist() == ["a", "b", "c"]
+
+
 def test_result_does_not_depend_on_chunk_size(tmp_path):
     rows = make_rows(*[{"Salary Minimum": str(15 + i), "Salary Maximum": str(40 + i)}
                        for i in range(7)])

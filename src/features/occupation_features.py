@@ -39,7 +39,7 @@ def add_occupation_features(frame: pd.DataFrame) -> pd.DataFrame:
     # The employer's own wording carries more seniority detail than the standard title
     title = (frame["original_job_title"].astype("string").fillna("") + " "
              + frame["job_title"].astype("string").fillna("")).str.lower()
-    seniority = pd.Series("unspecified", index=frame.index, dtype="object")
+    seniority = pd.Series("unspecified", index=frame.index, dtype="string")
     for label, pattern in SENIORITY_PATTERNS:
         matched = title.str.contains(pattern, regex=True) & (seniority == "unspecified")
         seniority[matched.fillna(False)] = label
@@ -49,6 +49,4 @@ def add_occupation_features(frame: pd.DataFrame) -> pd.DataFrame:
     frame["title_looks_french"] = original.str.contains(FRENCH_HINT, regex=True).fillna(False).astype("int8")
     frame["title_word_count"] = frame["job_title"].astype("string").str.split().str.len().astype("Int16")
 
-    share = code.value_counts(normalize=True)
-    frame["noc_posting_share"] = code.map(share).astype("float64")
     return frame

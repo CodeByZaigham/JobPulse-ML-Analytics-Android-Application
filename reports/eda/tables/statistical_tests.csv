@@ -1,6 +1,6 @@
 test,factor,statistic,p_value,effect_size,effect
-Kruskal-Wallis,province,251.7389431324618,2.3386429261689925e-48,0.03855113983651789,epsilon squared
-Kruskal-Wallis,noc_broad_name,1534.5286681397938,0.0,0.2344939896301641,epsilon squared
-Kruskal-Wallis,noc_teer,2672.3956175472886,0.0,0.41189821478842303,epsilon squared
-Kruskal-Wallis,employment_term,358.85803634616417,1.801250473128999e-77,0.0697217867391032,epsilon squared
-Mann-Whitney U,external vs internal,5551173.0,5.749273454578808e-07,0.07258120767218479,rank-biserial
+Kruskal-Wallis,province,35977.78362968081,0.0,0.019442962964591852,epsilon squared
+Kruskal-Wallis,noc_broad_name,539978.6431304677,0.0,0.29170264553996983,epsilon squared
+Kruskal-Wallis,noc_teer,629792.2356474512,0.0,0.34346652177093656,epsilon squared
+Kruskal-Wallis,employment_term,35233.44248946894,0.0,0.023739940308588354,epsilon squared
+Mann-Whitney U,external vs internal,469574445805.5,0.0,0.09729917681968825,rank-biserial
