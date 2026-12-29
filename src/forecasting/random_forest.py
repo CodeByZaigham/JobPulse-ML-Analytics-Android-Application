@@ -72,9 +72,17 @@ def candidates():
         yield {**previous, "variant": variant}
 
 
-def fit(frame, config, jobs=3):
+def _with_extra(x, extra):
+    if extra is None:
+        return x
+    if not extra.index.equals(x.index) or not np.isfinite(extra.to_numpy()).all():
+        raise ValueError("Extra predictors must be finite and aligned")
+    return pd.concat([x, extra], axis=1, verify_integrity=True)
+
+
+def fit(frame, config, jobs=3, *, extra=None):
     params = config.copy()
-    x = features(frame, params.pop("variant", "original"))
+    x = _with_extra(features(frame, params.pop("variant", "original")), extra)
     y = frame["vacancies"].astype(float)
     if "local_scale" in x:
         y = y / x.local_scale
@@ -94,9 +102,9 @@ def fit(frame, config, jobs=3):
     return {"config": config, "estimators": estimators}
 
 
-def predict(model, frame):
+def predict(model, frame, *, extra=None):
     config = model["config"]
-    x = features(frame, config.get("variant", "original"))
+    x = _with_extra(features(frame, config.get("variant", "original")), extra)
     result = pd.Series(index=x.index, dtype="float64")
     for key, subset in _groups(x, config["scope"]):
         result.loc[subset.index] = model["estimators"][key].predict(subset)
