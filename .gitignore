@@ -22,3 +22,11 @@ reports/data_quality/suspicious_salaries.csv
 
 # Locally trained estimators and per-row backtest predictions
 models/random_forest/*.joblib
+
+# Trained models stay on the project drive
+models/lstm/*.pt
+models/ensemble/*.pt
+models/ensemble/*.joblib
+
+# The LSTM explain command rebuilds this viewer with local model traces
+reports/lstm/forecast_explorer.html

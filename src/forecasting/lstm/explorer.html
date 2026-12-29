@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JobPulse · Inside the LSTM</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f6;color:#182f3a;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:32px 22px 46px}header,section{margin:0 0 20px}
+section{background:#fff;border:1px solid #dbe5e6;border-radius:15px;padding:22px 26px}
+h1,h2,p{margin:0 0 8px}h1{font-size:clamp(29px,5vw,42px);line-height:1.2;letter-spacing:-.04em}
+h2{font-size:21px;letter-spacing:-.02em}p,.dim{color:#476271}small,label{font-size:13px;font-weight:650}
+.eyebrow{font-weight:800;letter-spacing:.13em;color:#087769;font-size:13px}.row,.score{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+label{flex:1;min-width:120px}label:first-child{flex:3}select,button{font:inherit;background:white;color:inherit;padding:9px 12px;border:1px solid #bdcbce;border-radius:7px;cursor:pointer}
+select{display:block;width:100%;margin-top:5px;font-size:15px}button:hover{background:#e7f4f0}.score{margin:16px 0 4px;gap:0}.score div{flex:1;min-width:129px}
+strong{font-size:26px;display:block;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.teal{color:#007867}.chart{height:130px;align-items:end;margin:12px 0 0;border-bottom:1px solid #bbcaca}
+.grid{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:2px}
+.bar,.unit{border:none;border-radius:2px;padding:0;min-height:3px}.bar{background:#9eb6c2}.match{background:#008a7c}
+.bar.active{background:#c85516}.bar:hover,.unit:hover,.unit.active{outline:2px solid #132b37;z-index:2}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#heat{grid-auto-rows:7px;gap:1px;margin:14px 0 8px}.controls{margin-top:16px}
+input[type=range]{flex:1;min-width:95px;accent-color:#007867}#step{font-weight:650}
+.math{padding:12px 16px;border-radius:7px;background:#edf6f5;font:15px/1.65 ui-monospace,monospace;margin:10px 0;overflow-wrap:anywhere}
+#cell{width:85px;display:inline;margin:0 0 0 8px}.tip{font-size:14px;margin:8px 0}
+@media(max-width:620px){main{padding:20px 12px}section{padding:16px}.score{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row label{flex-basis:100%}.controls{gap:6px}.controls button{padding:6px}}
+</style>
+<main>
+<header><div class="eyebrow">JOBPULSE &nbsp; / &nbsp; MODEL EXPLORER</div>
+<h1>Inside a next-day vacancy forecast</h1>
+<p>Explore all 24 series at five month ends and on the largest error days. Every example uses the saved LSTM and observed history.</p></header>
+<section>
+<div class="row"><label>Market<select id="market"></select></label><label>Forecast date<select id="date"></select></label></div>
+<div class="score">
+<div class="teal"><small>LSTM estimate</small><strong id="estimate"></strong></div>
+<div><small>Actual vacancies</small><strong id="actual"></strong></div>
+<div><small>Absolute error</small><strong id="error"></strong></div>
+<div><small>Random Forest</small><strong id="rf"></strong></div>
+</div><p id="summary" class="tip"></p>
+</section>
+<section>
+<h2>1 &nbsp; Read the previous 30 days</h2>
+<p>The model reads left to right. Teal bars mark the four matching weekdays. Select a bar to inspect the memory at that step.</p>
+<div id="bars" class="grid chart"></div>
+<div class="spread dim"><small id="start"></small><small id="end"></small></div>
+<div class="row controls">
+<button id="prev" aria-label="Previous day">←</button><input type="range" id="slider" min="0" max="29" value="29" aria-label="History step">
+<button id="next" aria-label="Next day">→</button><span id="step"></span>
+</div>
+</section>
+<section>
+<div class="spread"><h2>2 &nbsp; Follow the 24 memory cells</h2>
+<div><label for="cell">Cell</label><select id="cell"></select></div></div>
+<p>Each row follows one cell across the month. Click a square or choose a cell to see its calculation.</p>
+<div id="heat" class="grid"></div>
+<div class="spread dim"><small style="color:#af521a">Orange · negative memory</small><small>White · near zero</small><small class="teal">Teal · positive memory</small></div>
+<p id="focus" style="margin-top:18px;font-weight:700"></p>
+<div class="math" id="update"></div>
+<p class="tip">The forget gate scales old memory. The input gate controls how much of a proposed update enters. The output gate controls the signal passed on. These gates act on learned numbers, not vacancy counts.</p>
+</section>
+<section><h2>3 &nbsp; Produce one estimate</h2>
+<p>The prediction layer combines the final signals, the four matching weekday signals, market identity, recent demand and known calendar information. It then converts the output back to vacancies.</p>
+<p id="scale" class="tip"></p>
+<small class="dim">The step controls replay the internal states. The estimate above always uses the complete 30 days. Values are rounded for display.</small>
+</section>
+</main>
+<script>
+const cases=__CASES__;
+const get=id=>document.getElementById(id), put=(id,v)=>get(id).textContent=v
+const num=n=>n.toLocaleString("en-CA",{maximumFractionDigits:1})
+const dates=[...new Set(cases.map(x=>x.day))].sort().reverse()
+const options=(id,values)=>values.forEach(x=>get(id).add(new Option(x,x)))
+options("date",dates)
+options("market",[...new Set(cases.map(x=>x.series))].sort())
+options("cell",Array.from({length:24},(_,i)=>i+1))
+get("market").value="Province · Ontario"
+const shortDate=new Intl.DateTimeFormat("en-CA",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"})
+let current,labels
+const day=i=>labels[i]
+function formatDay(i){
+ const d=new Date(current.day+"T12:00:00Z")
+ d.setUTCDate(d.getUTCDate()+i-30)
+ return shortDate.format(d)
+}
+function inspect(){
+ const s=+get("slider").value,u=+get("cell").value-1
+ const [f,i,g,o,c,h]=current.cells[s][u],prev=s?current.cells[s-1][u][4]:0
+ put("step",day(s)+" · "+num(current.history[s])+" vacancies")
+ put("focus","Day "+(s+1)+" of 30 · Cell "+(u+1)+" · "+day(s))
+ get("prev").disabled=s===0
+ get("next").disabled=s===29
+ const fix=x=>(x<0?"("+x.toFixed(3)+")":x.toFixed(3))
+ get("update").innerHTML="Memory = forget × old memory + input × candidate<br>"+
+ fix(c)+" ≈ "+fix(f)+" × "+fix(prev)+" + "+fix(i)+" × "+fix(g)+
+ "<br><br>Signal = output × tanh(memory)<br>"+fix(h)+" ≈ "+fix(o)+" × tanh("+fix(c)+")"
+ Array.from(get("bars").children).forEach((el,j)=>el.classList.toggle("active",j===s))
+ Array.from(get("heat").children).forEach((el,j)=>el.classList.toggle("active",j===u*30+s))
+}
+function select(i,u){
+ get("slider").value=i
+ if(u!==undefined)get("cell").value=u+1
+ inspect()
+}
+function render(){
+ current=cases.find(x=>x.day===get("date").value&&x.series===get("market").value)
+ labels=Array.from({length:30},(_,i)=>formatDay(i))
+ const r=current
+ put("estimate",num(r.forecast));put("actual",num(r.observed));put("error",num(Math.abs(r.observed-r.forecast)));put("rf",num(r.forest))
+ put("summary","The four-week weekday median predicted "+num(r.median)+". The observed count was used only to score the forecast.")
+ put("scale","This window’s reference level was "+num(r.scale)+" vacancies per day, based on the median of the preceding four weekly averages with a minimum of one.")
+ put("start",day(0));put("end",day(29))
+ const bars=get("bars"),heat=get("heat"),max=Math.max(...r.history,1)
+ bars.replaceChildren();heat.replaceChildren()
+ r.history.forEach((value,i)=>{
+   const el=document.createElement("button")
+   el.className="bar"+((30-i)%7===0?" match":"")
+   el.style.height=(value*100/max)+"%"
+   el.title=day(i)+" · "+num(value)+" vacancies";el.setAttribute("aria-label",el.title)
+   el.onclick=()=>select(i);bars.append(el)
+ })
+ for(let u=0;u<24;u++) for(let i=0;i<30;i++){
+   const el=document.createElement("div"),c=r.cells[i][u][4]
+   el.className="unit";el.style.cursor="pointer"
+   el.style.background="rgba("+(c<0?"201,88,28,":"0,127,112,")+(0.04+0.96*Math.tanh(Math.abs(c)))+")"
+   el.title="Cell "+(u+1)+" · "+day(i)+" · "+c.toFixed(3)
+   el.onclick=()=>select(i,u);heat.append(el)
+ }
+ inspect()
+}
+get("date").onchange=get("market").onchange=render
+get("slider").oninput=get("cell").onchange=inspect
+get("prev").onclick=()=>select(Math.max(0,+get("slider").value-1))
+get("next").onclick=()=>select(Math.min(29,+get("slider").value+1))
+render()
+</script>
+</html>

@@ -11,10 +11,10 @@ from src.forecasting.metrics import metrics, record
 from src.forecasting.predict import forecasts, load_model
 
 
-def paired_mae(rows, baseline, block=7, draws=5000):
-    """Positive values favor RF. Resample contiguous days, keeping all segments together."""
+def paired_mae(rows, baseline, block=7, draws=5000, *, challenger="random_forest"):
+    """Positive favors the challenger. Resample contiguous days with all segments together."""
     improvement = ((rows[baseline] - rows.vacancies).abs()
-                   - (rows.random_forest - rows.vacancies).abs())
+                   - (rows[challenger] - rows.vacancies).abs())
     daily = improvement.groupby(rows.date, sort=True).mean().to_numpy()
     n = len(daily)
     if n < block:
