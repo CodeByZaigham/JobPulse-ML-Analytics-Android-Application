@@ -1,0 +1,2142 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "JobPulse API",
+    "description": "Read-only Canada Job Bank analytics and saved one-day vacancy forecasts. Start with /api/v1/metadata. Dates describe the exported dataset.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Health",
+        "description": "The HTTP service can respond, independent of its input files.",
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ready": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Ready",
+        "description": "Every required file passed startup checks.",
+        "operationId": "ready",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Snapshot unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/metadata": {
+      "get": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Metadata",
+        "description": "Discover the observation, forecast and historical test dates before requesting charts.",
+        "operationId": "metadata",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Metadata"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown market or resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid parameter or unsupported filter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Snapshot unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/provinces": {
+      "get": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Provinces",
+        "description": "Canadian provinces and territories with stable two-letter IDs.",
+        "operationId": "provinces",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Market"
+                  },
+                  "type": "array",
+                  "title": "Response Provinces"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown market or resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid parameter or unsupported filter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Snapshot unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/occupations": {
+      "get": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Occupations",
+        "description": "NOC 2021 broad groups. Keep the IDs as strings, including 0 and unclassified.",
+        "operationId": "occupations",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Market"
+                  },
+                  "type": "array",
+                  "title": "Response Occupations"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown market or resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid parameter or unsupported filter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Snapshot unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dashboard": {
+      "get": {
+        "tags": [
+          "Dashboard"
+        ],
+        "summary": "Dashboard",
+        "description": "Full export totals. Each opening contributes once to national demand.",
+        "operationId": "dashboard",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown market or resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid parameter or unsupported filter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Snapshot unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dashboard/top-provinces": {
+      "get": {
+        "tags": [
+          "Dashboard"
+        ],
+        "summary": "Top Provinces",
+        "description": "Rank provinces and territories by total advertised vacancies.",
+        "operationId": "top_provinces",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 13,
+              "minimum": 1,
+              "default": 5,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rankings"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown market or resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid parameter or unsupported filter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Snapshot unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dashboard/top-occupations": {
+      "get": {
+        "tags": [
+          "Dashboard"
+        ],
+        "summary": "Top Occupations",
+        "description": "Rank broad occupation groups by total advertised vacancies.",
+        "operationId": "top_occupations",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 13,
+              "minimum": 1,
+              "default": 5,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rankings"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown market or resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid parameter or unsupported filter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Snapshot unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demand/{segment_type}/{segment_id}": {
+      "get": {
+        "tags": [
+          "Analytics"
+        ],
+        "summary": "Demand",
+        "description": "Inclusive totals per day, Monday–Sunday week or calendar month. Edge periods are clipped.",
+        "operationId": "demand",
+        "parameters": [
+          {
+            "name": "segment_type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "province",
+                "occupation"
+              ],
+              "type": "string",
+              "title": "Segment Type"
+            }
+          },
+          {
+            "name": "segment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20,
+              "pattern": "^[A-Za-z0-9_]+$",
+              "title": "Segment Id"
+            }
+          },
+          {
+            "name": "start_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "First date, inclusive (YYYY-MM-DD)",
+              "title": "Start Date"
+            },
+            "description": "First date, inclusive (YYYY-MM-DD)"
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Last date, inclusive (YYYY-MM-DD)",
+              "title": "End Date"
+            },
+            "description": "Last date, inclusive (YYYY-MM-DD)"
+          },
+          {
+            "name": "interval",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "daily",
+                "weekly",
+                "monthly"
+              ],
+              "type": "string",
+              "default": "monthly",
+              "title": "Interval"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trend"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown market or resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid parameter or unsupported filter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Snapshot unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/salaries/{dimension}": {
+      "get": {
+        "tags": [
+          "Analytics"
+        ],
+        "summary": "Salaries",
+        "description": "Full-time equivalent CAD quartiles. Includes groups with at least ten known salaries.",
+        "operationId": "salaries",
+        "parameters": [
+          {
+            "name": "dimension",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "provinces",
+                "occupations",
+                "education",
+                "experience"
+              ],
+              "type": "string",
+              "title": "Dimension"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Salaries"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown market or resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid parameter or unsupported filter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Snapshot unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/forecasts/compare": {
+      "get": {
+        "tags": [
+          "Forecasts"
+        ],
+        "summary": "Compare Forecasts",
+        "description": "Compare all five estimates for one market on the day after the export.",
+        "operationId": "compare_forecasts",
+        "parameters": [
+          {
+            "name": "segment_type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "province",
+                "occupation"
+              ],
+              "type": "string",
+              "title": "Segment Type"
+            }
+          },
+          {
+            "name": "segment_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20,
+              "pattern": "^[A-Za-z0-9_]+$",
+              "title": "Segment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Comparison"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown market or resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid parameter or unsupported filter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Snapshot unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/forecasts/history": {
+      "get": {
+        "tags": [
+          "Forecasts"
+        ],
+        "summary": "Forecast History",
+        "description": "Frozen one-day test predictions and observed counts in chronological order.",
+        "operationId": "forecast_history",
+        "parameters": [
+          {
+            "name": "start_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "First date, inclusive (YYYY-MM-DD)",
+              "title": "Start Date"
+            },
+            "description": "First date, inclusive (YYYY-MM-DD)"
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Last date, inclusive (YYYY-MM-DD)",
+              "title": "End Date"
+            },
+            "description": "Last date, inclusive (YYYY-MM-DD)"
+          },
+          {
+            "name": "model",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "random_forest",
+                "lstm",
+                "rf_plus",
+                "lstm_plus",
+                "ensemble"
+              ],
+              "type": "string",
+              "default": "ensemble",
+              "title": "Model"
+            }
+          },
+          {
+            "name": "segment_type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "province",
+                "occupation"
+              ],
+              "type": "string",
+              "title": "Segment Type"
+            }
+          },
+          {
+            "name": "segment_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20,
+              "pattern": "^[A-Za-z0-9_]+$",
+              "title": "Segment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/History"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown market or resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid parameter or unsupported filter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Snapshot unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/forecasts/{segment_type}/{segment_id}": {
+      "get": {
+        "tags": [
+          "Forecasts"
+        ],
+        "summary": "Forecast",
+        "description": "Read a saved next-day forecast. The date follows the data cutoff, not the device clock.",
+        "operationId": "forecast",
+        "parameters": [
+          {
+            "name": "segment_type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "province",
+                "occupation"
+              ],
+              "type": "string",
+              "title": "Segment Type"
+            }
+          },
+          {
+            "name": "segment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20,
+              "pattern": "^[A-Za-z0-9_]+$",
+              "title": "Segment Id"
+            }
+          },
+          {
+            "name": "model",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "random_forest",
+                "lstm",
+                "rf_plus",
+                "lstm_plus",
+                "ensemble"
+              ],
+              "type": "string",
+              "default": "ensemble",
+              "title": "Model"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Forecast"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown market or resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid parameter or unsupported filter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Snapshot unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/models": {
+      "get": {
+        "tags": [
+          "Models"
+        ],
+        "summary": "Models",
+        "description": "Supported model identifiers and display names.",
+        "operationId": "models",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Model"
+                  },
+                  "type": "array",
+                  "title": "Response Models"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown market or resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid parameter or unsupported filter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Snapshot unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/models/metrics": {
+      "get": {
+        "tags": [
+          "Models"
+        ],
+        "summary": "Model Metrics",
+        "description": "Test scores for one model across all forecasts, one market type or a single market.",
+        "operationId": "model_metrics",
+        "parameters": [
+          {
+            "name": "model",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "random_forest",
+                "lstm",
+                "rf_plus",
+                "lstm_plus",
+                "ensemble"
+              ],
+              "type": "string",
+              "default": "ensemble",
+              "title": "Model"
+            }
+          },
+          {
+            "name": "segment_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "province",
+                    "occupation"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Segment Type"
+            }
+          },
+          {
+            "name": "segment_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20,
+                  "pattern": "^[A-Za-z0-9_]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Segment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelScore"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown market or resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid parameter or unsupported filter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Snapshot unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/models/comparison": {
+      "get": {
+        "tags": [
+          "Models"
+        ],
+        "summary": "Compare Models",
+        "description": "Compare all models over the same test dates. Bias is prediction minus actual.",
+        "operationId": "compare_models",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelComparison"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown market or resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid parameter or unsupported filter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal service error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Snapshot unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Comparison": {
+        "properties": {
+          "market": {
+            "$ref": "#/components/schemas/Market"
+          },
+          "data_through": {
+            "type": "string",
+            "format": "date",
+            "title": "Data Through"
+          },
+          "forecast_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Forecast Date"
+          },
+          "forecast_horizon_days": {
+            "type": "integer",
+            "const": 1,
+            "title": "Forecast Horizon Days"
+          },
+          "actual_vacancies": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual Vacancies"
+          },
+          "estimates": {
+            "items": {
+              "$ref": "#/components/schemas/Estimate"
+            },
+            "type": "array",
+            "title": "Estimates"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "market",
+          "data_through",
+          "forecast_date",
+          "forecast_horizon_days",
+          "actual_vacancies",
+          "estimates"
+        ],
+        "title": "Comparison"
+      },
+      "Dashboard": {
+        "properties": {
+          "postings": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Postings"
+          },
+          "vacancies": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Vacancies"
+          },
+          "data_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Data From"
+          },
+          "data_through": {
+            "type": "string",
+            "format": "date",
+            "title": "Data Through"
+          },
+          "raw_rows": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Raw Rows"
+          },
+          "days": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Days"
+          },
+          "province_count": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Province Count"
+          },
+          "occupation_count": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Occupation Count"
+          },
+          "postings_without_province": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Postings Without Province"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "postings",
+          "vacancies",
+          "data_from",
+          "data_through",
+          "raw_rows",
+          "days",
+          "province_count",
+          "occupation_count",
+          "postings_without_province"
+        ],
+        "title": "Dashboard"
+      },
+      "ErrorDetail": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fields"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "fields"
+        ],
+        "title": "ErrorDetail"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorDetail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "ErrorResponse"
+      },
+      "Estimate": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "enum": [
+              "random_forest",
+              "lstm",
+              "rf_plus",
+              "lstm_plus",
+              "ensemble"
+            ],
+            "title": "Model"
+          },
+          "predicted_vacancies": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Predicted Vacancies"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "model",
+          "predicted_vacancies"
+        ],
+        "title": "Estimate"
+      },
+      "Forecast": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "enum": [
+              "random_forest",
+              "lstm",
+              "rf_plus",
+              "lstm_plus",
+              "ensemble"
+            ],
+            "title": "Model"
+          },
+          "predicted_vacancies": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Predicted Vacancies"
+          },
+          "market": {
+            "$ref": "#/components/schemas/Market"
+          },
+          "data_through": {
+            "type": "string",
+            "format": "date",
+            "title": "Data Through"
+          },
+          "forecast_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Forecast Date"
+          },
+          "forecast_horizon_days": {
+            "type": "integer",
+            "const": 1,
+            "title": "Forecast Horizon Days"
+          },
+          "actual_vacancies": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual Vacancies"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "model",
+          "predicted_vacancies",
+          "market",
+          "data_through",
+          "forecast_date",
+          "forecast_horizon_days",
+          "actual_vacancies"
+        ],
+        "title": "Forecast"
+      },
+      "History": {
+        "properties": {
+          "market": {
+            "$ref": "#/components/schemas/Market"
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "random_forest",
+              "lstm",
+              "rf_plus",
+              "lstm_plus",
+              "ensemble"
+            ],
+            "title": "Model"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date",
+            "title": "End Date"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/Observation"
+            },
+            "type": "array",
+            "title": "Points"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "market",
+          "model",
+          "start_date",
+          "end_date",
+          "points"
+        ],
+        "title": "History"
+      },
+      "Market": {
+        "properties": {
+          "segment_type": {
+            "type": "string",
+            "enum": [
+              "province",
+              "occupation"
+            ],
+            "title": "Segment Type"
+          },
+          "segment_id": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_]+$",
+            "title": "Segment Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "segment_type",
+          "segment_id",
+          "name"
+        ],
+        "title": "Market"
+      },
+      "Metadata": {
+        "properties": {
+          "data_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Data From"
+          },
+          "data_through": {
+            "type": "string",
+            "format": "date",
+            "title": "Data Through"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "forecast_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Forecast Date"
+          },
+          "forecast_horizon_days": {
+            "type": "integer",
+            "const": 1,
+            "title": "Forecast Horizon Days"
+          },
+          "test_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Test From"
+          },
+          "test_through": {
+            "type": "string",
+            "format": "date",
+            "title": "Test Through"
+          },
+          "training_through": {
+            "type": "string",
+            "format": "date",
+            "title": "Training Through"
+          },
+          "default_model": {
+            "type": "string",
+            "enum": [
+              "random_forest",
+              "lstm",
+              "rf_plus",
+              "lstm_plus",
+              "ensemble"
+            ],
+            "title": "Default Model"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "title": "Snapshot Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data_from",
+          "data_through",
+          "source",
+          "forecast_date",
+          "forecast_horizon_days",
+          "test_from",
+          "test_through",
+          "training_through",
+          "default_model",
+          "snapshot_id"
+        ],
+        "title": "Metadata"
+      },
+      "Metrics": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "enum": [
+              "random_forest",
+              "lstm",
+              "rf_plus",
+              "lstm_plus",
+              "ensemble"
+            ],
+            "title": "Model"
+          },
+          "n": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "N"
+          },
+          "mae": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Mae"
+          },
+          "rmse": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Rmse"
+          },
+          "wape_pct": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wape Pct"
+          },
+          "r2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "R2"
+          },
+          "bias": {
+            "type": "number",
+            "title": "Bias"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "model",
+          "n",
+          "mae",
+          "rmse",
+          "wape_pct",
+          "r2",
+          "bias"
+        ],
+        "title": "Metrics"
+      },
+      "Model": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "random_forest",
+              "lstm",
+              "rf_plus",
+              "lstm_plus",
+              "ensemble"
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "is_default": {
+            "type": "boolean",
+            "title": "Is Default"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "is_default"
+        ],
+        "title": "Model"
+      },
+      "ModelComparison": {
+        "properties": {
+          "test_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Test From"
+          },
+          "test_through": {
+            "type": "string",
+            "format": "date",
+            "title": "Test Through"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/Metrics"
+            },
+            "type": "array",
+            "title": "Metrics"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "test_from",
+          "test_through",
+          "metrics"
+        ],
+        "title": "ModelComparison"
+      },
+      "ModelScore": {
+        "properties": {
+          "segment_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "province",
+                  "occupation"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Segment Type"
+          },
+          "segment_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Segment Id"
+          },
+          "test_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Test From"
+          },
+          "test_through": {
+            "type": "string",
+            "format": "date",
+            "title": "Test Through"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/Metrics"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "segment_type",
+          "segment_id",
+          "test_from",
+          "test_through",
+          "metrics"
+        ],
+        "title": "ModelScore"
+      },
+      "Observation": {
+        "properties": {
+          "forecast_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Forecast Date"
+          },
+          "actual_vacancies": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Actual Vacancies"
+          },
+          "predicted_vacancies": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Predicted Vacancies"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "forecast_date",
+          "actual_vacancies",
+          "predicted_vacancies"
+        ],
+        "title": "Observation"
+      },
+      "Period": {
+        "properties": {
+          "postings": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Postings"
+          },
+          "vacancies": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Vacancies"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date",
+            "title": "End Date"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "postings",
+          "vacancies",
+          "start_date",
+          "end_date"
+        ],
+        "title": "Period"
+      },
+      "Ranking": {
+        "properties": {
+          "postings": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Postings"
+          },
+          "vacancies": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Vacancies"
+          },
+          "market": {
+            "$ref": "#/components/schemas/Market"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "postings",
+          "vacancies",
+          "market"
+        ],
+        "title": "Ranking"
+      },
+      "Rankings": {
+        "properties": {
+          "data_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Data From"
+          },
+          "data_through": {
+            "type": "string",
+            "format": "date",
+            "title": "Data Through"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Ranking"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data_from",
+          "data_through",
+          "items"
+        ],
+        "title": "Rankings"
+      },
+      "Salaries": {
+        "properties": {
+          "data_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Data From"
+          },
+          "data_through": {
+            "type": "string",
+            "format": "date",
+            "title": "Data Through"
+          },
+          "dimension": {
+            "type": "string",
+            "enum": [
+              "provinces",
+              "occupations",
+              "education",
+              "experience"
+            ],
+            "title": "Dimension"
+          },
+          "currency": {
+            "type": "string",
+            "const": "CAD",
+            "title": "Currency"
+          },
+          "basis": {
+            "type": "string",
+            "const": "annual_full_time_equivalent",
+            "title": "Basis"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Salary"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data_from",
+          "data_through",
+          "dimension",
+          "currency",
+          "basis",
+          "items"
+        ],
+        "title": "Salaries"
+      },
+      "Salary": {
+        "properties": {
+          "segment_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Segment Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "postings_with_salary": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Postings With Salary"
+          },
+          "p25": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "P25"
+          },
+          "median": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Median"
+          },
+          "p75": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "P75"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "segment_id",
+          "name",
+          "postings_with_salary",
+          "p25",
+          "median",
+          "p75"
+        ],
+        "title": "Salary"
+      },
+      "Status": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "ready"
+            ],
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "Status"
+      },
+      "Trend": {
+        "properties": {
+          "market": {
+            "$ref": "#/components/schemas/Market"
+          },
+          "interval": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly"
+            ],
+            "title": "Interval"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date",
+            "title": "End Date"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/Period"
+            },
+            "type": "array",
+            "title": "Points"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "market",
+          "interval",
+          "start_date",
+          "end_date",
+          "points"
+        ],
+        "title": "Trend"
+      }
+    }
+  }
+}
