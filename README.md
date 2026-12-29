@@ -2,6 +2,8 @@
 
 JobPulse is a university Big Data project exploring Canada Job Bank postings and forecasting daily hiring demand. It covers data quality, cleaning, feature engineering, exploratory analysis, four forecasting baselines, Random Forest and LSTM. FastAPI and the native Kotlin Android client remain future work.
 
+[Linux setup](#reproduce-on-linux) · [Windows PowerShell setup](#reproduce-on-windows) · [Forecasting](#forecast-daily-vacancies)
+
 ## Full export results
 
 The local CSV covers **January 1, 2024 through November 30, 2026**. The pipeline retained **2,549,649 postings advertising 3,900,059 vacancies**.
@@ -49,6 +51,64 @@ bash scripts/local.sh python -m scripts.verify_export
 
 The pipeline refreshes the generated reports and Parquet files. Forecast preparation is a separate data-only step. Its default split dates apply to this export. The final audit independently reads the CSV, compares daily counts against the saved tables and checks every history window. It expects the full named export.
 
+Continue with [Forecast daily vacancies](#forecast-daily-vacancies) using the Linux commands.
+
+## Reproduce on Windows
+
+Use **64-bit Windows (x86-64)** with PowerShell and `uv` available on your PATH.
+Open PowerShell in the folder containing `run_pipeline.py`. Place the original
+CSV at `data\raw\Canada_Job_Postings_2024_2026.csv`. See [local files](data/README.md)
+for the expected input and outputs.
+
+**1. Set up each new PowerShell session.** These settings keep the managed
+Python installation, virtual environment, package cache, temporary files and
+Matplotlib configuration under `.jobpulse\windows` on the project drive. The
+Windows environment is separate from the Linux `.venv`. Keep this window open
+for the remaining commands.
+
+```powershell
+uv --version
+$state = Join-Path $PWD.Path '.jobpulse\windows'
+$python = Join-Path $state 'venv\Scripts\python.exe'
+$env:UV_PYTHON_INSTALL_DIR = Join-Path $state 'python'
+$env:UV_CACHE_DIR = Join-Path $state 'cache'
+$env:UV_LINK_MODE = 'copy'
+$env:MPLCONFIGDIR = Join-Path $state 'matplotlib'
+$env:TEMP = Join-Path $state 'tmp'
+$env:TMP = $env:TEMP
+$env:PYTHONUTF8 = '1'
+$env:OPENBLAS_NUM_THREADS = '2'
+$env:OMP_NUM_THREADS = '2'
+New-Item -ItemType Directory -Force -Path $env:TEMP, $env:MPLCONFIGDIR | Out-Null
+```
+
+**2. Create the environment once per checkout.** The commands use the
+environment's Python executable directly, so activation is optional.
+
+```powershell
+uv python install 3.12.16 --no-bin --no-registry
+uv venv --python 3.12.16 --managed-python "$state\venv"
+uv pip install --python $python --only-binary ':all:' -r requirements-py312.lock
+uv pip check --python $python
+& $python --version
+```
+
+**3. Test and prepare the data.** Run each command in order and stop if one
+fails. The pipeline reads the original CSV and refreshes generated data and
+reports. The audit expects the full export named above.
+
+```powershell
+& $python -m pytest -q
+& $python .\run_pipeline.py --input .\data\raw\Canada_Job_Postings_2024_2026.csv --chunksize 50000
+& $python -m src.features.prepare_demand
+& $python -m scripts.verify_export
+```
+
+The audit should confirm 2,549,649 cleaned postings, 25,560 daily panel rows
+and 24,840 forecasting examples. Continue with the **Windows PowerShell** blocks
+below. If the prepared data is already current, repeat step 1 in a new window
+and resume at the desired forecasting stage.
+
 ## Forecast daily vacancies
 
 [View the latest comparison and error analysis](reports/ensemble/FORECAST_COMPARISON.md).
@@ -70,15 +130,26 @@ province, territory or occupational group. The four benchmarks use yesterday,
 last week, the preceding seven-day mean or the median of the last four matching
 weekdays. All methods receive the same 30-day history and target dates.
 
-For an environment created before forecasting was added, update the project
-packages with the install command above. After generating the prepared examples,
-run these commands in order.
+For an older environment, rerun the base dependency installation command for
+your OS. After preparing the data, run the blocks for your OS in order, starting
+with the baselines and Random Forest.
+
+**Linux**
 
 ```bash
 bash scripts/local.sh python -m src.forecasting.train
 bash scripts/local.sh python -m src.forecasting.evaluate
 bash scripts/local.sh python -m src.forecasting.predict
 bash scripts/local.sh python -m src.forecasting.report
+```
+
+**Windows PowerShell**
+
+```powershell
+& $python -m src.forecasting.train
+& $python -m src.forecasting.evaluate
+& $python -m src.forecasting.predict
+& $python -m src.forecasting.report
 ```
 
 1. Training checks every training and validation window against the source panel.
@@ -116,12 +187,15 @@ next-day forecasts. Mean absolute error was **81.93 vacancies** for LSTM and
 **82.36** for Random Forest. The difference is too small to establish a
 reliable lead. Both models struggled with large, infrequent hiring batches.
 
-For a fresh setup, install the optional CPU version of PyTorch in the project
-environment. Run the Random Forest steps above first to generate the validation
-and test forecasts used for comparison.
+Run the Random Forest steps above first to generate the validation and test
+forecasts used for comparison. Install the optional CPU packages separately
+so the PyTorch index is only used for the additional dependencies. The base
+lock file supplies version constraints for this step.
+
+**Linux**
 
 ```bash
-bash scripts/local.sh uv pip install --python .venv/bin/python --only-binary :all: --index https://download.pytorch.org/whl/cpu -r requirements-py312.lock -r requirements-lstm-py312.lock
+bash scripts/local.sh uv pip install --python .venv/bin/python --only-binary :all: --index https://download.pytorch.org/whl/cpu -r requirements-lstm-py312.lock -c requirements-py312.lock
 bash scripts/local.sh uv pip check
 bash scripts/local.sh python -m pytest -q
 bash scripts/local.sh python -m src.forecasting.lstm.train
@@ -129,6 +203,19 @@ bash scripts/local.sh python -m src.forecasting.lstm.evaluate
 bash scripts/local.sh python -m src.forecasting.lstm.predict
 bash scripts/local.sh python -m src.forecasting.lstm.report
 bash scripts/local.sh python -m src.forecasting.lstm.explain
+```
+
+**Windows PowerShell**
+
+```powershell
+uv pip install --python $python --only-binary ':all:' --index https://download.pytorch.org/whl/cpu -r requirements-lstm-py312.lock -c requirements-py312.lock
+uv pip check --python $python
+& $python -m pytest -q
+& $python -m src.forecasting.lstm.train
+& $python -m src.forecasting.lstm.evaluate
+& $python -m src.forecasting.lstm.predict
+& $python -m src.forecasting.lstm.report
+& $python -m src.forecasting.lstm.explain
 ```
 
 Training selects the network and epoch count using three chronological
@@ -149,6 +236,8 @@ require the number of ads and vacancies through yesterday for all 24 markets.
 The national posting counts come from the occupation view to avoid counting
 openings twice. Only the 30 days preceding the forecast are used.
 
+**Linux**
+
 ```bash
 bash scripts/local.sh python -m src.forecasting.ensemble.reference
 bash scripts/local.sh python -m src.forecasting.ensemble.validation
@@ -156,6 +245,17 @@ bash scripts/local.sh python -m src.forecasting.ensemble.train
 bash scripts/local.sh python -m src.forecasting.ensemble.evaluate
 bash scripts/local.sh python -m src.forecasting.ensemble.predict
 bash scripts/local.sh python -m src.forecasting.ensemble.report
+```
+
+**Windows PowerShell**
+
+```powershell
+& $python -m src.forecasting.ensemble.reference
+& $python -m src.forecasting.ensemble.validation
+& $python -m src.forecasting.ensemble.train
+& $python -m src.forecasting.ensemble.evaluate
+& $python -m src.forecasting.ensemble.predict
+& $python -m src.forecasting.ensemble.report
 ```
 
 The first two commands rebuild all three validation periods. Training selects
