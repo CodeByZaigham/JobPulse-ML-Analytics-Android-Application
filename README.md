@@ -1,8 +1,8 @@
 # JobPulse
 
-JobPulse is a university Big Data project exploring Canada Job Bank postings and forecasting daily hiring demand. It covers data quality, cleaning, feature engineering, exploratory analysis, four forecasting baselines, Random Forest and LSTM. FastAPI and the native Kotlin Android client remain future work.
+JobPulse is a university Big Data project exploring Canada Job Bank postings and forecasting daily hiring demand. It covers data quality, cleaning, feature engineering, exploratory analysis, four forecasting baselines, Random Forest and LSTM. A read-only FastAPI backend serves the analytics and forecasts. The native Kotlin Android client remains future work.
 
-[Linux setup](#reproduce-on-linux) · [Windows PowerShell setup](#reproduce-on-windows) · [Forecasting](#forecast-daily-vacancies)
+[Linux setup](#reproduce-on-linux) · [Windows PowerShell setup](#reproduce-on-windows) · [Forecasting](#forecast-daily-vacancies) · [FastAPI](#fastapi-backend)
 
 ## Full export results
 
@@ -266,6 +266,30 @@ against the original forecasts and replays the first and last days with all
 later observations withheld. The `selected` column in the [next-day file](reports/ensemble/next_day.csv)
 contains the combined prediction. Actual values for that date are unavailable.
 
+## FastAPI backend
+
+Follow the [backend guide](backend/README.md) for Linux and Windows commands,
+the two required local data files and Android Studio connection settings.
+With dependencies and the aggregate data in place, start the server from the
+repository root.
+
+**Linux**
+
+```bash
+bash scripts/local.sh python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --no-proxy-headers --no-access-log
+```
+
+**Windows PowerShell** after [session setup](#reproduce-on-windows)
+
+```powershell
+& $python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --no-proxy-headers --no-access-log
+```
+
+Check [readiness](http://127.0.0.1:8000/ready), open [Swagger UI](http://127.0.0.1:8000/docs)
+or inspect the [OpenAPI contract](backend/openapi.json). All forecast dates are
+relative to the data cutoff. The API serves saved predictions without training
+models or reading individual job postings.
+
 ## Source layout
 
 | Directory | Purpose |
@@ -275,4 +299,5 @@ contains the combined prediction. Actual values for that date are unavailable.
 | `src/features/` | Compute population statistics, engineer posting features in batches and prepare daily histories |
 | `src/forecasting/` | Select, fit, score and compare one-day-ahead vacancy forecasts |
 | `src/eda/` | Generate figures, tables and the report |
+| `backend/` | Serve the versioned analytics and forecast API, its contract and backend tests |
 | `tests/` | Check cleaning, batch consistency, timeline boundaries and future-data isolation |
