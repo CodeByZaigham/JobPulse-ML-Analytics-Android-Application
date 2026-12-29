@@ -1,0 +1,121 @@
+{
+  "design": "direct",
+  "config": {
+    "hidden": 24,
+    "dropout": 0.1,
+    "residual": false
+  },
+  "segments": [
+    [
+      "occupation",
+      "Art, culture, recreation and sport"
+    ],
+    [
+      "occupation",
+      "Business, finance and administration"
+    ],
+    [
+      "occupation",
+      "Education, law, social, community and government"
+    ],
+    [
+      "occupation",
+      "Health"
+    ],
+    [
+      "occupation",
+      "Legislative and senior management"
+    ],
+    [
+      "occupation",
+      "Manufacturing and utilities"
+    ],
+    [
+      "occupation",
+      "Natural and applied sciences"
+    ],
+    [
+      "occupation",
+      "Natural resources and agriculture"
+    ],
+    [
+      "occupation",
+      "Not classified"
+    ],
+    [
+      "occupation",
+      "Sales and service"
+    ],
+    [
+      "occupation",
+      "Trades, transport and equipment operators"
+    ],
+    [
+      "province",
+      "Alberta"
+    ],
+    [
+      "province",
+      "British Columbia"
+    ],
+    [
+      "province",
+      "Manitoba"
+    ],
+    [
+      "province",
+      "New Brunswick"
+    ],
+    [
+      "province",
+      "Newfoundland and Labrador"
+    ],
+    [
+      "province",
+      "Northwest Territories"
+    ],
+    [
+      "province",
+      "Nova Scotia"
+    ],
+    [
+      "province",
+      "Nunavut"
+    ],
+    [
+      "province",
+      "Ontario"
+    ],
+    [
+      "province",
+      "Prince Edward Island"
+    ],
+    [
+      "province",
+      "Qu\u00e9bec"
+    ],
+    [
+      "province",
+      "Saskatchewan"
+    ],
+    [
+      "province",
+      "Yukon"
+    ]
+  ],
+  "parameters": 5377,
+  "seed": 42,
+  "epochs": 28,
+  "patience": 7,
+  "max_epochs": 40,
+  "batch_size": 256,
+  "learning_rate": 0.004,
+  "smooth_l1_beta": 0.12,
+  "refit_through": "2026-06-30",
+  "refit_rows": 21168,
+  "pooled_validation_mae": 50.64226379111054,
+  "python": "3.12.16",
+  "torch": "2.16.0+cpu",
+  "holidays": "0.111",
+  "sha256": "a33a74c1faf281f65f6e4a939de8d09b71fa927d517aeef526caaf17311273c9"
+}

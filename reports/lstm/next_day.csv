@@ -1,0 +1,25 @@
+segment_type,segment,date,lstm
+occupation,"Art, culture, recreation and sport",2026-12-01,25.0226
+occupation,"Business, finance and administration",2026-12-01,248.9817
+occupation,"Education, law, social, community and government",2026-12-01,270.9852
+occupation,Health,2026-12-01,218.5085
+occupation,Legislative and senior management,2026-12-01,7.8108
+occupation,Manufacturing and utilities,2026-12-01,227.6538
+occupation,Natural and applied sciences,2026-12-01,153.1850
+occupation,Natural resources and agriculture,2026-12-01,583.1574
+occupation,Not classified,2026-12-01,16.8564
+occupation,Sales and service,2026-12-01,852.7961
+occupation,"Trades, transport and equipment operators",2026-12-01,733.5551
+province,Alberta,2026-12-01,462.6063
+province,British Columbia,2026-12-01,671.4529
+province,Manitoba,2026-12-01,124.9017
+province,New Brunswick,2026-12-01,125.2780
+province,Newfoundland and Labrador,2026-12-01,78.4786
+province,Northwest Territories,2026-12-01,4.1111
+province,Nova Scotia,2026-12-01,179.1681
+province,Nunavut,2026-12-01,0.3779
+province,Ontario,2026-12-01,1044.7108
+province,Prince Edward Island,2026-12-01,22.9593
+province,Québec,2026-12-01,792.2256
+province,Saskatchewan,2026-12-01,193.3232
+province,Yukon,2026-12-01,7.9999

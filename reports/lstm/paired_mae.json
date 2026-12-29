@@ -1,0 +1,18 @@
+[
+  {
+    "baseline": "random_forest",
+    "block_days": 7,
+    "draws": 5000,
+    "mae_reduction": 0.4317416634236503,
+    "lower_95": -1.3476320696882003,
+    "upper_95": 2.4038140484512915
+  },
+  {
+    "baseline": "weekday_median",
+    "block_days": 7,
+    "draws": 5000,
+    "mae_reduction": 10.375938402815502,
+    "lower_95": 5.7272144290169935,
+    "upper_95": 15.587606109626046
+  }
+]

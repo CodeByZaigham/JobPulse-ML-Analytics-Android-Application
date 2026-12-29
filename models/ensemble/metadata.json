@@ -1,0 +1,162 @@
+{
+  "selected": "enriched_mean",
+  "components": [
+    "rf_plus",
+    "lstm_plus"
+  ],
+  "segments": [
+    [
+      "occupation",
+      "Art, culture, recreation and sport"
+    ],
+    [
+      "occupation",
+      "Business, finance and administration"
+    ],
+    [
+      "occupation",
+      "Education, law, social, community and government"
+    ],
+    [
+      "occupation",
+      "Health"
+    ],
+    [
+      "occupation",
+      "Legislative and senior management"
+    ],
+    [
+      "occupation",
+      "Manufacturing and utilities"
+    ],
+    [
+      "occupation",
+      "Natural and applied sciences"
+    ],
+    [
+      "occupation",
+      "Natural resources and agriculture"
+    ],
+    [
+      "occupation",
+      "Not classified"
+    ],
+    [
+      "occupation",
+      "Sales and service"
+    ],
+    [
+      "occupation",
+      "Trades, transport and equipment operators"
+    ],
+    [
+      "province",
+      "Alberta"
+    ],
+    [
+      "province",
+      "British Columbia"
+    ],
+    [
+      "province",
+      "Manitoba"
+    ],
+    [
+      "province",
+      "New Brunswick"
+    ],
+    [
+      "province",
+      "Newfoundland and Labrador"
+    ],
+    [
+      "province",
+      "Northwest Territories"
+    ],
+    [
+      "province",
+      "Nova Scotia"
+    ],
+    [
+      "province",
+      "Nunavut"
+    ],
+    [
+      "province",
+      "Ontario"
+    ],
+    [
+      "province",
+      "Prince Edward Island"
+    ],
+    [
+      "province",
+      "Qu\u00e9bec"
+    ],
+    [
+      "province",
+      "Saskatchewan"
+    ],
+    [
+      "province",
+      "Yukon"
+    ]
+  ],
+  "refit_through": "2026-06-30",
+  "refit_rows": 21168,
+  "lstm_plus": {
+    "config": {
+      "hidden": 24,
+      "dropout": 0.1,
+      "extra_channels": 3,
+      "extra_context": 11
+    },
+    "members": [
+      {
+        "seed": 42,
+        "beta": 0.12
+      },
+      {
+        "seed": 43,
+        "beta": 0.6
+      }
+    ],
+    "epochs": 27
+  },
+  "rf_plus": {
+    "scope": "shared",
+    "target": "log",
+    "n_estimators": 192,
+    "max_depth": 12,
+    "min_samples_leaf": 8,
+    "min_samples_split": 20,
+    "max_features": 0.45,
+    "variant": "relative"
+  },
+  "context": [
+    "weekday_level",
+    "recent_weekday_level",
+    "weekend_level",
+    "matching_day_ads",
+    "recent_ads",
+    "recent_canada_ads",
+    "yesterday_ads",
+    "yesterday_canada_ads",
+    "ads_per_vacancy",
+    "national_holiday",
+    "year_end"
+  ],
+  "validation_sha256": "be41b1fc319d97984cd961c6802392e487cabb0b6f9ec47b627a250a60c39a73",
+  "sha256": {
+    "models/random_forest/model.joblib": "f19e5b36d35197a5e04f1e7798cf287c78540bb4350e9688e5958b81951ca306",
+    "models/random_forest/metadata.json": "6376c4cf1fbddc43b67c6c7ec8ffed22b79733061f07f997833b07cd7e0345df",
+    "models/lstm/vacancies.pt": "a33a74c1faf281f65f6e4a939de8d09b71fa927d517aeef526caaf17311273c9",
+    "models/lstm/metadata.json": "47059fec56c5a94c464d0d91f279b276f8d253bf826fb24c1bb495b175ee6151",
+    "models/ensemble/forest.joblib": "c760efee29b9d2bb44fafa3f70002feeb07f9a1ffb9cc67d8df681ee2139dcbe",
+    "models/ensemble/lstm_42.pt": "4606b7141e83a33586e01ce6ee0def799f9b8aedfbcf0ddcd5259c27d1697284",
+    "models/ensemble/lstm_43.pt": "7a5ef9d4bf3d125cd8f3ec32d7d2848e6ad676d56ec82ed43fb53b3e72d76634"
+  },
+  "torch": "2.16.0+cpu",
+  "sklearn": "1.10.0",
+  "holidays": "0.111"
+}

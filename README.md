@@ -1,6 +1,6 @@
 # JobPulse
 
-JobPulse is a university Big Data project exploring Canada Job Bank postings and forecasting daily hiring demand. It covers data quality, cleaning, feature engineering, exploratory analysis, four forecasting baselines and Random Forest. LSTM, FastAPI and the native Kotlin Android client remain future work.
+JobPulse is a university Big Data project exploring Canada Job Bank postings and forecasting daily hiring demand. It covers data quality, cleaning, feature engineering, exploratory analysis, four forecasting baselines, Random Forest and LSTM. FastAPI and the native Kotlin Android client remain future work.
 
 ## Full export results
 
@@ -50,6 +50,11 @@ bash scripts/local.sh python -m scripts.verify_export
 The pipeline refreshes the generated reports and Parquet files. Forecast preparation is a separate data-only step. Its default split dates apply to this export. The final audit independently reads the CSV, compares daily counts against the saved tables and checks every history window. It expects the full named export.
 
 ## Forecast daily vacancies
+
+[View the latest comparison and error analysis](reports/ensemble/FORECAST_COMPARISON.md).
+The combined forecast reduced the average miss to **79.95 vacancies** on the
+July–November replay. Its RMSE of **542.20** was effectively tied with the
+original LSTM's 542.18. Three dates accounted for 93.8% of its squared error.
 
 [Read the forecasting report](reports/forecasting/FORECAST_REPORT.md) or
 [compare the test results by segment](reports/forecasting/test_metrics.csv).
@@ -103,6 +108,63 @@ counts, salary statistics or full-export shares enter the model. The selected
 version also uses annual seasonality and holiday flags. It scales the history
 and training target by the median of the last four weekly averages, floored
 at one, and converts predictions back to vacancies before scoring.
+
+### LSTM forecasts
+
+The [LSTM report](reports/lstm/LSTM_REPORT.md) compares the same 3,672
+next-day forecasts. Mean absolute error was **81.93 vacancies** for LSTM and
+**82.36** for Random Forest. The difference is too small to establish a
+reliable lead. Both models struggled with large, infrequent hiring batches.
+
+For a fresh setup, install the optional CPU version of PyTorch in the project
+environment. Run the Random Forest steps above first to generate the validation
+and test forecasts used for comparison.
+
+```bash
+bash scripts/local.sh uv pip install --python .venv/bin/python --only-binary :all: --index https://download.pytorch.org/whl/cpu -r requirements-py312.lock -r requirements-lstm-py312.lock
+bash scripts/local.sh uv pip check
+bash scripts/local.sh python -m pytest -q
+bash scripts/local.sh python -m src.forecasting.lstm.train
+bash scripts/local.sh python -m src.forecasting.lstm.evaluate
+bash scripts/local.sh python -m src.forecasting.lstm.predict
+bash scripts/local.sh python -m src.forecasting.lstm.report
+bash scripts/local.sh python -m src.forecasting.lstm.explain
+```
+
+Training selects the network and epoch count using three chronological
+validation periods, then refits through June 30, 2026. Each 30-day input starts
+with empty memory. The frozen model predicts one day at a time using observed
+history through yesterday. The [December 1 forecasts](reports/lstm/next_day.csv)
+have no observed outcomes in this export.
+
+Open `reports/lstm/forecast_explorer.html` locally to step through 30 days
+of memory updates for any of the 24 series on seven selected dates. The
+explorer and the model weights in `models/lstm/vacancies.pt` stay local.
+
+### Combined forecasts using posting history
+
+Run the following after the original Random Forest and LSTM steps. These
+commands keep the previous checkpoints and scores intact. Both updated models
+require the number of ads and vacancies through yesterday for all 24 markets.
+The national posting counts come from the occupation view to avoid counting
+openings twice. Only the 30 days preceding the forecast are used.
+
+```bash
+bash scripts/local.sh python -m src.forecasting.ensemble.reference
+bash scripts/local.sh python -m src.forecasting.ensemble.validation
+bash scripts/local.sh python -m src.forecasting.ensemble.train
+bash scripts/local.sh python -m src.forecasting.ensemble.evaluate
+bash scripts/local.sh python -m src.forecasting.ensemble.predict
+bash scripts/local.sh python -m src.forecasting.ensemble.report
+```
+
+The first two commands rebuild all three validation periods. Training selects
+the lowest pooled RMSE subject to consistency and MAE checks. The selected
+forecast averages the updated forest and the mean of two updated LSTM fits.
+It gives each model family equal weight. Evaluation checks the frozen models
+against the original forecasts and replays the first and last days with all
+later observations withheld. The `selected` column in the [next-day file](reports/ensemble/next_day.csv)
+contains the combined prediction. Actual values for that date are unavailable.
 
 ## Source layout
 
