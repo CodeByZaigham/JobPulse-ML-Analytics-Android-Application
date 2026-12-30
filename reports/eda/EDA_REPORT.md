@@ -35,8 +35,8 @@ External sources supplied 64.7% of listings. They often omit requirements and sc
 
 These figures use annualized full-time equivalents in Canadian dollars. Hourly rates assume 2,080 hours per year. Missing and unresolved amounts are excluded.
 
-- Median pay was **$52,000**. The middle half ranged from $41,600 to $71,531.
-- Salary skewness was 5.5. The analysis kept 1,820 flagged outliers.
+- Median pay was **$52,000**. The middle half ranged from $41,600 to $71,510.
+- Salary skewness was 5.5. The analysis kept 1,814 flagged outliers.
 - Provincial and territorial medians ranged from Prince Edward Island ($41,600) to Nunavut ($72,800).
 - Occupational group medians ranged from Natural resources and agriculture ($38,480) to Legislative and senior management ($114,400).
 
@@ -58,7 +58,7 @@ These figures use annualized full-time equivalents in Canadian dollars. Hourly r
 |---|---|---|---|
 | Kruskal-Wallis | province | <0.001 | 0.019 (epsilon squared) |
 | Kruskal-Wallis | noc_broad_name | <0.001 | 0.292 (epsilon squared) |
-| Kruskal-Wallis | noc_teer | <0.001 | 0.343 (epsilon squared) |
+| Kruskal-Wallis | noc_teer | <0.001 | 0.344 (epsilon squared) |
 | Kruskal-Wallis | employment_term | <0.001 | 0.024 (epsilon squared) |
 | Mann-Whitney U | external vs internal | <0.001 | 0.097 (rank-biserial) |
 

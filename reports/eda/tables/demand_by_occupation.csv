@@ -15,7 +15,7 @@ Administrative officers,43961,50945,59280.0
 "Nurse aides, orderlies and patient service associates",26523,47144,49930.0
 Retail sales supervisors,34611,46791,47840.0
 Restaurant and food service managers,36980,46124,59280.0
-Early childhood educators and assistants,25536,42180,46020.0
+Early childhood educators and assistants,25536,42180,46030.0
 Receptionists,38687,40334,42120.0
 Cashiers,30554,40156,35256.0
 "Automotive service technicians, truck and bus mechanics and mechanical repairers",29474,40075,70720.0
@@ -40,9 +40,9 @@ Licensed practical nurses,17886,24728,77875.0
 Security guards and related security service occupations,15129,24718,39520.0
 Delivery service drivers and door-to-door distributors,20050,23979,43680.0
 "Program leaders and instructors in recreation, sport and fitness",13369,23419,49296.0
-Financial auditors and accountants,20976,21654,74100.0
+Financial auditors and accountants,20976,21654,74090.0
 Retail and wholesale buyers,19838,20882,39520.0
-"Professional occupations in advertising, marketing and public relations",19406,20838,62878.0
+"Professional occupations in advertising, marketing and public relations",19406,20838,62880.0
 Hairstylists and barbers,13096,20366,41600.0
 Painters and decorators (except interior decorators),10204,20248,57408.0
 Accounting and related clerks,18466,19239,48500.0
@@ -53,10 +53,10 @@ Bakers,11295,18044,39520.0
 Heavy-duty equipment mechanics,12413,17498,75920.0
 "Other labourers in processing, manufacturing and utilities",6414,16904,41600.0
 Electricians (except industrial and power system),12550,16845,72800.0
-Professional occupations in business management consulting,16062,16565,79452.0
+Professional occupations in business management consulting,16062,16565,79336.0
 "Store shelf stockers, clerks and order fillers",12713,16437,36400.0
 Construction millwrights and industrial mechanics,12378,16160,74880.0
-Secondary school teachers,10486,16075,78000.0
+Secondary school teachers,10486,16075,77967.0
 Elementary and secondary school teacher assistants,12274,15392,54080.0
 General office support workers,12721,15026,45076.0
 Shippers and receivers,13101,14988,43680.0
@@ -80,7 +80,7 @@ Dental assistants and dental laboratory assistants,11043,11439,57200.0
 Machinists and machining and tooling inspectors,7499,11208,62400.0
 Bartenders,9806,11156,36608.0
 Concrete finishers,4104,11154,70720.0
-Social workers,8825,10900,72020.0
+Social workers,8825,10900,72030.0
 Hotel front desk clerks,8806,10894,37440.0
 Landscape and horticulture technicians and specialists,7390,10751,52000.0
 Survey interviewers and statistical clerks,1351,10713,53810.0
@@ -101,12 +101,12 @@ Insurance agents and brokers,7380,8615,65000.0
 Executive housekeepers,7820,8549,40560.0
 "Operators and attendants in amusement, recreation and sport",2277,8354,41236.0
 Financial advisors,7792,8308,88730.0
-Specialized livestock workers and farm machinery operators,3487,8250,44429.0
+Specialized livestock workers and farm machinery operators,3487,8250,44522.0
 Automotive and heavy truck and equipment parts installers and servicers,5260,7832,43680.0
 Human resources managers,7781,7809,80000.0
 "Student monitors, crossing guards and related occupations",3818,7622,43430.0
 Production and transportation logistics coordinators,6962,7491,57200.0
-College and other vocational instructors,5625,7470,80254.0
+College and other vocational instructors,5625,7470,80000.0
 Procurement and purchasing agents and officers,7123,7460,67600.0
 Butchers - retail and wholesale,3631,7411,46800.0
 Cabinetmakers,4256,7073,54080.0
@@ -116,7 +116,7 @@ Agricultural service contractors and farm supervisors,3313,6829,47476.0
 General practitioners and family physicians,3655,6796,300000.0
 User support technicians,5765,6748,62483.0
 Legal administrative assistants,6303,6735,52500.0
-"Process control and machine operators, food and beverage processing",2161,6590,46727.0
+"Process control and machine operators, food and beverage processing",2161,6590,46758.0
 Electronic service technicians (household and business equipment),5046,6578,60000.0
 Pharmacists,5978,6548,114400.0
 Computer and information systems managers,6281,6420,117500.0
@@ -134,13 +134,13 @@ Construction estimators,5174,5592,65000.0
 Electrical and electronics engineering technologists and technicians,4420,5519,68640.0
 Civil engineers,5218,5423,100000.0
 Executive assistants,5204,5368,62400.0
-Sales and account representatives - wholesale trade (non-technical),3868,5313,55120.0
+Sales and account representatives - wholesale trade (non-technical),3868,5313,55250.0
 Web developers and programmers,4677,5255,77085.0
 Architects,5042,5211,95264.0
 Audiologists and speech-language pathologists,3828,5171,100433.0
 Mechanical engineers,4812,5086,85000.0
 Educational counsellors,2333,5058,76116.0
-Occupational health and safety specialists,4247,5015,79006.0
+Occupational health and safety specialists,4247,5015,78967.0
 Other instructors,1546,5012,53040.0
 Human resources and recruitment officers,4629,4986,67500.0
 Public works and maintenance labourers,3283,4952,51412.0
@@ -228,7 +228,7 @@ Railway and motor transport labourers,1469,2730,44720.0
 Industrial and manufacturing engineers,2532,2658,82500.0
 Purchasing and inventory control workers,2342,2656,47840.0
 Conservation and fishery officers,745,2656,54600.0
-Data scientists,2550,2654,101200.0
+Data scientists,2550,2654,100880.0
 "Contractors and supervisors, mechanic trades",2315,2652,81224.0
 "Education policy researchers, consultants and program officers",2291,2593,62733.0
 "Furniture and fixture assemblers, finishers, refinishers and inspectors",1124,2573,45760.0
@@ -307,7 +307,7 @@ Biological technologists and technicians,1011,1257,48797.0
 Biologists and related scientists,1124,1253,72800.0
 Customer and information services supervisors,1122,1248,66111.0
 Gas fitters,1100,1214,73622.0
-Personnel clerks,1166,1206,53000.0
+Personnel clerks,1166,1206,53020.0
 Program officers unique to government,196,1182,68640.0
 Tool and die makers,904,1171,68640.0
 "Support occupations in accommodation, travel and facilities set-up services",877,1126,37960.0
@@ -323,7 +323,7 @@ Employment insurance and revenue officers,303,1061,64230.0
 By-law enforcement and other regulatory officers,953,1022,70100.0
 "Court reporters, medical transcriptionists and related occupations",412,1021,47393.0
 "Recreation, sports and fitness program and service directors",965,999,67503.0
-Senior government managers and officials,949,994,92140.0
+Senior government managers and officials,949,994,92146.0
 Library assistants and clerks,907,985,46613.0
 "Aircraft instrument, electrical and avionics mechanics, technicians and inspectors",405,984,81120.0
 Aquaculture and marine harvest labourers,162,978,42058.0
@@ -349,7 +349,7 @@ Labourers in mineral and metal processing,428,828,45198.0
 Air transport ramp attendants,436,820,45760.0
 "Contractors and supervisors, electrical trades and telecommunications occupations",626,813,87360.0
 Artisans and craftspersons,659,810,43680.0
-Administrators - post-secondary education and vocational training,791,803,93895.0
+Administrators - post-secondary education and vocational training,791,803,92768.0
 Other practitioners of natural healing,604,793,84000.0
 Other professional occupations in health diagnosing and treating,745,791,121680.0
 Rubber processing machine operators and related workers,289,787,57554.0
@@ -380,7 +380,7 @@ Electrical power line and cable workers,348,557,93600.0
 Editors,498,541,62920.0
 "Supervisors, other products manufacturing and assembly",427,536,67184.0
 "Mathematicians, statisticians and actuaries",524,533,105602.0
-Technical occupations in geomatics and meteorology,483,532,70000.0
+Technical occupations in geomatics and meteorology,483,532,70157.0
 Police officers (except commissioned),248,532,72530.0
 Specialized members of the Canadian Armed Forces,144,531,49122.0
 "Testers and graders, food and beverage processing",185,531,46010.0
@@ -479,7 +479,7 @@ Landscape architects,110,111,75088.0
 Conservators and curators,104,110,58573.0
 Legislators,109,109,174100.0
 Archivists,103,107,57158.0
-"Managers - publishing, motion pictures, broadcasting and performing arts",106,107,76960.0
+"Managers - publishing, motion pictures, broadcasting and performing arts",106,107,73480.0
 Agricultural and fish products inspectors,84,98,52593.0
 "Pulp mill, papermaking and finishing machine operators",38,97,50960.0
 "Machine operators and inspectors, electrical apparatus manufacturing",30,96,45760.0

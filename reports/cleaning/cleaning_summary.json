@@ -7,9 +7,9 @@
   "salary_status": {
     "missing": 695989,
     "ok": 1838434,
-    "period_corrected": 11256,
-    "period_inferred": 1438,
-    "unresolved": 2532
+    "period_corrected": 10955,
+    "period_inferred": 1432,
+    "unresolved": 2839
   },
   "dropped_constant_or_empty_columns": [
     "benefit_bonus",
