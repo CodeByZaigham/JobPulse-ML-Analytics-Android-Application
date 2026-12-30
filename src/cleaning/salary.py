@@ -1,9 +1,7 @@
 """Salary amounts and pay periods.
 
-The export contains rows such as "$74,600 hourly" or "$17 annually": the amount is
-right and the pay period is wrong. When an amount cannot belong to its stated
-period it is re-labelled only if the answer is unambiguous (an hourly rate or an
-annual salary); everything else is marked unresolved instead of guessed.
+Keep a plausible reported period. If it is absent or inconsistent, infer only
+hourly or annual pay, and only when no other period fits the full range.
 """
 import numpy as np
 import pandas as pd
@@ -21,17 +19,21 @@ def _to_number(series: pd.Series) -> pd.Series:
                          errors="coerce").astype("float64")
 
 
-def _infer_unit(amount: pd.Series) -> pd.Series:
-    unit = pd.Series(pd.NA, index=amount.index, dtype="object")
-    unit[amount.between(10, 100, inclusive="left")] = "hour"
-    unit[amount.between(*SALARY_PLAUSIBLE_RANGE["year"])] = "year"
+def _resolve_unit(low: pd.Series, high: pd.Series, stated: pd.Series) -> pd.Series:
+    # Check every period, including those we never infer. For example, $90
+    # fits both daily and hourly pay when the source gives no period.
+    fits = pd.DataFrame({
+        period: (low >= minimum) & (high <= maximum)
+        for period, (minimum, maximum) in SALARY_PLAUSIBLE_RANGE.items()
+    })
+    unique = fits.sum(axis=1).eq(1)
+    unit = pd.Series(pd.NA, index=low.index, dtype="object")
+    for period in fits:
+        allowed = stated.eq(period)
+        if period in ("hour", "year"):
+            allowed = allowed | unique
+        unit.loc[fits[period] & allowed] = period
     return unit
-
-
-def _fits(amount: pd.Series, unit: pd.Series) -> pd.Series:
-    low = unit.map({k: v[0] for k, v in SALARY_PLAUSIBLE_RANGE.items()}).astype("float64")
-    high = unit.map({k: v[1] for k, v in SALARY_PLAUSIBLE_RANGE.items()}).astype("float64")
-    return (amount >= low) & (amount <= high)
 
 
 def clean_salary(frame: pd.DataFrame) -> pd.DataFrame:
@@ -40,15 +42,10 @@ def clean_salary(frame: pd.DataFrame) -> pd.DataFrame:
     low, high = np.minimum(low, high), np.maximum(low, high)
 
     stated = frame["salary_per"].str.lower().map(UNIT_NAMES)
-    consistent = _fits(low, stated) & _fits(high, stated)
-
-    unit = stated.where(consistent)
-    inferred = _infer_unit(low)
-    inferred = inferred.where(_fits(high, inferred))
-    unit = unit.fillna(inferred)
+    unit = _resolve_unit(low, high, stated)
 
     status = pd.Series("ok", index=frame.index, dtype="object")
-    status[~consistent & unit.notna() & stated.notna()] = "period_corrected"
+    status[unit.notna() & stated.notna() & unit.ne(stated)] = "period_corrected"
     status[stated.isna() & unit.notna()] = "period_inferred"
     status[unit.isna() & low.notna()] = "unresolved"
     status[low.isna()] = "missing"

@@ -12,7 +12,8 @@ import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
 
-from src.config import CLEAN_FILE, DEMAND_FILE, FEATURES_FILE, RAW_DIR, REPORTS_DIR
+from src.config import (CLEAN_FILE, DEMAND_FILE, FEATURES_FILE, RAW_DIR, REPORTS_DIR,
+                        SALARY_PLAUSIBLE_RANGE)
 from src.features.prepare_demand import EXAMPLES_FILE, GROUP, HISTORY
 
 RAW = RAW_DIR / "Canada_Job_Postings_2024_2026.csv"
@@ -66,12 +67,30 @@ def aggregate(frame):
         postings=("vacancy_count", "size"), vacancies=("vacancy_count", "sum"))
 
 
+def verify_salaries(summary):
+    columns = ["salary_min", "salary_max", "salary_per", "salary_status", "annual_salary_mid"]
+    pay = pd.read_parquet(CLEAN_FILE, columns=columns)
+    check(pay.salary_status.value_counts().to_dict() == summary["salary_status"],
+          "Salary counts disagree with the cleaning report")
+    unknown = pay.salary_status.isin(["missing", "unresolved"])
+    check(pay.annual_salary_mid.isna().equals(unknown) and pay.salary_per.isna().equals(unknown),
+          "Missing or unresolved salary was used in the analysis")
+    # Check every inferred period against all alternatives, independent of the cleaner.
+    inferred = pay[pay.salary_status.isin(["period_corrected", "period_inferred"])]
+    for row in inferred.itertuples():
+        matches = [unit for unit, (low, high) in SALARY_PLAUSIBLE_RANGE.items()
+                   if low <= row.salary_min <= row.salary_max <= high]
+        check(matches == [row.salary_per] and row.salary_per in ("hour", "year"),
+              "Inferred salary period is ambiguous or unsupported")
+
+
 def verify():
     daily, monthly = inspect_csv()
     summary = json.loads((REPORTS_DIR / "cleaning" / "cleaning_summary.json").read_text())
     check(summary["missing_snapshot_ids"] == sum(MISSING.values()) and
           summary["removed_duplicate_ids"] == 0 and
           summary["removed_duplicate_content"] == 123932, "Unexpected cleaning report")
+    verify_salaries(summary)
     clean = pd.read_parquet(CLEAN_FILE, columns=["first_posting_date", "vacancy_count",
                                                  "snapshot_id", "province"])
     ids = clean["snapshot_id"].dropna()

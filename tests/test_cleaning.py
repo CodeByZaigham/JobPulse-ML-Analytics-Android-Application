@@ -39,6 +39,11 @@ def test_text_codes_location_and_hours():
     ("Hour", "74600", "year", "period_corrected", 74_600),
     ("Year", "18", "hour", "period_corrected", 37_440),
     ("NA", "65000", "year", "period_inferred", 65_000),
+    # A plausible stated period takes precedence even when ranges overlap.
+    ("Hour", "90", "hour", "ok", 187_200),
+    ("Day", "90", "day", "ok", 23_400),
+    ("Year", "40000", "year", "ok", 40_000),
+    ("Month", "20000", "month", "ok", 240_000),
 ])
 def test_salary_period(period, amount, expected_period, status, annual):
     row = clean_chunk(make_rows({"Salary Per": period, "Salary Minimum": amount,
@@ -48,10 +53,35 @@ def test_salary_period(period, amount, expected_period, status, annual):
     assert row["annual_salary_mid"] == pytest.approx(annual)
 
 
-def test_ambiguous_salary_is_not_guessed():
-    row = clean_chunk(make_rows({"Salary Minimum": "1140", "Salary Maximum": "1300"})).iloc[0]
+@pytest.mark.parametrize("period, low, high", [
+    ("Hour", "1140", "1300"),    # day, week or biweekly
+    ("NA", "60", "90"),          # hour or day, lower boundary
+    ("Year", "90", "90"),        # inconsistent stated period
+    ("NA", "90", ""),            # one reported endpoint
+    ("NA", "15000", "20000"),    # biweekly, month or year
+    ("Hour", "40000", "35000"),  # month or year, reversed bounds
+    ("NA", "40", "65000"),       # no period covers both amounts
+    ("NA", "70", "3000"),        # only daily pay fits, which we never infer
+])
+def test_unresolved_salary_is_not_guessed(period, low, high):
+    row = clean_chunk(make_rows({"Salary Per": period, "Salary Minimum": low,
+                                 "Salary Maximum": high})).iloc[0]
     assert row["salary_status"] == "unresolved"
-    assert pd.isna(row["annual_salary_mid"])
+    assert row[["salary_per", "annual_salary_min", "annual_salary_max",
+                "annual_salary_mid", "hourly_salary_mid"]].isna().all()
+    assert not row["salary_outlier"]
+    assert row["vacancy_count"] == 1
+
+
+@pytest.mark.parametrize("low, high, period", [
+    ("50", "90", "hour"),         # only the upper endpoint fits daily pay
+    ("35000", "40001", "year"),  # only the lower endpoint fits monthly pay
+])
+def test_salary_inference_uses_the_whole_range(low, high, period):
+    row = clean_chunk(make_rows({"Salary Per": "NA", "Salary Minimum": low,
+                                 "Salary Maximum": high})).iloc[0]
+    assert row["salary_status"] == "period_inferred"
+    assert row["salary_per"] == period
 
 
 def test_duplicates_are_found_across_chunks():

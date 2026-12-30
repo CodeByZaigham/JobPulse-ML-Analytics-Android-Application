@@ -34,3 +34,16 @@ retains the first occurrence of identical content even if the IDs differ.
 Distinct employers advertising identical details may be indistinguishable
 under this rule. Counts refer to retained postings, not unique employers.
 See the [monthly reconciliation](../reports/cleaning/monthly_audit.csv).
+
+## Salary periods
+
+Keep the reported period when both pay amounts fit its [configured range](../src/config.py).
+For a missing or inconsistent period, check the entire pay range against all six
+periods. Infer a replacement only when exactly one period fits and that period
+is hourly or annual. A single amount counts as both ends of the range.
+
+For example, CAD 90 with no period could be hourly or daily. Its salary stays
+unresolved. A stated hourly rate of CAD 90 remains valid. The [cleaning
+summary](../reports/cleaning/cleaning_summary.json) counts unresolved salaries
+separately from missing amounts. Both groups still contribute to posting and
+vacancy counts.
