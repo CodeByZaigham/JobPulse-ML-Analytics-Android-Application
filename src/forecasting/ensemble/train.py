@@ -12,7 +12,7 @@ import torch
 from src.config import ROOT
 from src.forecasting import random_forest
 from src.forecasting.data import MODEL, MODEL_DIR
-from src.forecasting.ensemble import MODELS, REPORT
+from src.forecasting.ensemble import MODELS, REPORT, RF_PLUS, lstm_plus_path
 from src.forecasting.ensemble.selection import BLENDS, select
 from src.forecasting.ensemble.validation import FOREST, MEMBERS, setup
 from src.forecasting.lstm import model
@@ -34,7 +34,7 @@ def run():
     sample = splits[-1][1]
     if "rf_plus" in names:
         forest = random_forest.fit(data, FOREST, extra=context)
-        path = MODELS / "forest.joblib"
+        path = RF_PLUS
         joblib.dump(forest, path, compress=3)
         artifacts.append(path)
         before = random_forest.predict(forest, data.iloc[sample], extra=context.iloc[sample])
@@ -45,7 +45,7 @@ def run():
             fit = Fit(x, y, segments, config, **spec)
             for step in range(1, epoch + 1):
                 fit.epoch(step)
-            path = MODELS / f"lstm_{spec['seed']}.pt"
+            path = lstm_plus_path(spec["seed"])
             torch.save(fit.model.state_dict(), path)
             artifacts.append(path)
             restored = model.VacancyLSTM(len(segments), **config)
@@ -59,7 +59,7 @@ def run():
         "lstm_plus": {"config": config, "members": MEMBERS, "epochs": epoch},
         "rf_plus": FOREST, "context": context.columns.tolist(),
         "validation_sha256": checksum(REPORT / "validation.csv"),
-        "sha256": {str(path.relative_to(ROOT)): checksum(path) for path in artifacts},
+        "sha256": {path.relative_to(ROOT).as_posix(): checksum(path) for path in artifacts},
         "torch": str(torch.__version__), "sklearn": sklearn.__version__,
         "holidays": holidays.__version__,
     }

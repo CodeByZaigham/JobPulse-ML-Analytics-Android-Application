@@ -152,9 +152,9 @@
     "models/random_forest/metadata.json": "6376c4cf1fbddc43b67c6c7ec8ffed22b79733061f07f997833b07cd7e0345df",
     "models/lstm/vacancies.pt": "a33a74c1faf281f65f6e4a939de8d09b71fa927d517aeef526caaf17311273c9",
     "models/lstm/metadata.json": "47059fec56c5a94c464d0d91f279b276f8d253bf826fb24c1bb495b175ee6151",
-    "models/ensemble/forest.joblib": "c760efee29b9d2bb44fafa3f70002feeb07f9a1ffb9cc67d8df681ee2139dcbe",
-    "models/ensemble/lstm_42.pt": "4606b7141e83a33586e01ce6ee0def799f9b8aedfbcf0ddcd5259c27d1697284",
-    "models/ensemble/lstm_43.pt": "7a5ef9d4bf3d125cd8f3ec32d7d2848e6ad676d56ec82ed43fb53b3e72d76634"
+    "models/random_forest/rf_plus.joblib": "c760efee29b9d2bb44fafa3f70002feeb07f9a1ffb9cc67d8df681ee2139dcbe",
+    "models/lstm/lstm_plus_42.pt": "4606b7141e83a33586e01ce6ee0def799f9b8aedfbcf0ddcd5259c27d1697284",
+    "models/lstm/lstm_plus_43.pt": "7a5ef9d4bf3d125cd8f3ec32d7d2848e6ad676d56ec82ed43fb53b3e72d76634"
   },
   "torch": "2.16.0+cpu",
   "sklearn": "1.10.0",

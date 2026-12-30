@@ -6,6 +6,7 @@ torch = pytest.importorskip("torch", reason="Ensemble uses the optional LSTM env
 
 from src.forecasting import random_forest
 from src.forecasting.data import windows
+from src.forecasting.ensemble import OUTPUT, REPORT, predict
 from src.forecasting.ensemble.evaluate import paired
 from src.forecasting.ensemble.features import ADS, NATIONAL, attach, enrich
 from src.forecasting.ensemble.predict import forecasts, next_day
@@ -14,6 +15,25 @@ from src.forecasting.ensemble.validation import FOREST
 from src.forecasting.lstm.model import VacancyLSTM, vocabulary
 from src.forecasting.lstm.train import configure
 from src.forecasting.metrics import metrics
+
+
+def test_published_checkpoints_match_api_without_comparison_models(monkeypatch):
+    def unexpected():
+        pytest.fail("Selected forecast must not load comparison models")
+
+    monkeypatch.setattr(predict.forest, "load_model", unexpected)
+    monkeypatch.setattr(predict.neural, "load_model", unexpected)
+    models, meta = predict.load(selected_only=True)
+    assert set(models) == {"rf_plus", "lstm_plus"}
+    assert len(models["lstm_plus"]) == 2
+    panel = pd.read_parquet(OUTPUT / "demand_counts.parquet")
+    result = next_day(panel, models, meta)
+    published = pd.read_csv(REPORT / "next_day.csv", parse_dates=["date"])
+    keys = ["segment_type", "segment", "date"]
+    combined = result.merge(published, on=keys, validate="one_to_one", suffixes=("", "_api"))
+    assert len(combined) == len(result) == len(published) == 24
+    for name in ("rf_plus", "lstm_plus", "selected"):
+        np.testing.assert_allclose(combined[name], combined[name + "_api"], atol=1e-3, rtol=1e-5)
 
 
 @pytest.fixture
