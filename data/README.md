@@ -1,8 +1,16 @@
 # Local data
 
-Keep the original export under `data/raw/`. Git ignores the raw data, generated
-Parquet files and row-level salary inspection CSV. Only the placeholder in
-`raw/` is tracked. The [project instructions](../README.md) describe the HDD setup.
+The [FastAPI backend](../backend/README.md) uses two aggregate Parquet files
+included in Git. No individual job records or salaries are stored in these files.
+
+| Bundled path under `data/` | Contents |
+|---|---|
+| `processed/forecasts/ensemble/demand_counts.parquet` | 25,560 daily market counts of postings and vacancies |
+| `processed/forecasts/ensemble/test.parquet` | 3,672 market-day observations and five saved forecasts per observation |
+
+Keep the original export under `data/raw/` if rebuilding the analysis. Git
+ignores the raw data, the remaining Parquet files below and the row-level salary
+inspection CSV. The [project instructions](../README.md) describe the HDD setup.
 
 | Path under `data/` | Contents |
 |---|---|

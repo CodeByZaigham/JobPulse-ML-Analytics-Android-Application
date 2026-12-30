@@ -13,27 +13,26 @@ environment. See [Linux setup](../README.md#reproduce-on-linux) or
 On Windows repeat the session setup in each new PowerShell window to define
 `$python` and set the project-local cache and temporary paths.
 
-### Data prerequisites
+### Bundled data
 
-The original export and model binaries are unnecessary for serving predictions.
-Two generated aggregate files are **ignored by Git** and must be available on
-the machine running the server.
+A fresh clone contains the two aggregate files used by the server. After creating
+the Python environment, go straight to the commands for your OS. You can skip
+the raw CSV, data preparation, PyTorch installation and model training.
 
 | Path under the repository root | Purpose |
 |---|---|
-| `data/processed/demand_daily.parquet` | Daily postings and vacancies in all markets |
+| `data/processed/forecasts/ensemble/demand_counts.parquet` | Daily postings and vacancies in all markets |
 | `data/processed/forecasts/ensemble/test.parquet` | Historical test predictions and observed counts |
 
-Use the two files from the same authorized project run as the tracked reports.
-To regenerate them, follow the [pipeline and forecast instructions](../README.md#forecast-daily-vacancies)
-in order, including the LSTM and ensemble steps. An Android developer connecting
-to an existing server can skip local data preparation entirely.
+Keep these files together with the reports from the same run. Rebuilding
+the [full pipeline](../README.md#forecast-daily-vacancies) regenerates both
+files during ensemble evaluation.
 
 The service also reads the cleaning summary, national daily counts, four
 salary tables, ensemble metadata, next-day estimates and test metrics from
 `reports/` and `models/ensemble/metadata.json`. It never opens the raw CSV,
-the posting-level Parquet files or the trained binaries. A fresh clone without
-the two local aggregates can still serve its schema and run the small test suite.
+the posting-level Parquet files or the trained binaries. To independently replay
+the default predictions, see [Run the published models](../README.md#run-the-published-models).
 
 ### Linux
 
@@ -217,5 +216,4 @@ bash scripts/local.sh python -m pytest -q backend/tests
 
 The tests use an isolated synthetic export and compare the live schema against
 the exported contract. The integration test checks the real 24 markets and five
-models when the two local Parquet files are present. It skips on a fresh clone
-without them.
+models against the bundled files and reports.

@@ -4,6 +4,12 @@ JobPulse is a university Big Data project exploring Canada Job Bank postings and
 
 [Linux setup](#reproduce-on-linux) · [Windows PowerShell setup](#reproduce-on-windows) · [Forecasting](#forecast-daily-vacancies) · [FastAPI](#fastapi-backend)
 
+**Running the app backend?** A fresh clone includes the [FastAPI inputs](data/README.md)
+and the [three final model files](#run-the-published-models). Follow the
+[backend quick start](backend/README.md#start-locally) to serve all 16 endpoints
+without the raw export or model training. The full pipeline instructions below
+are for rebuilding the analysis.
+
 ## Full export results
 
 The local CSV covers **January 1, 2024 through November 30, 2026**. The pipeline retained **2,549,649 postings advertising 3,900,059 vacancies**.
@@ -228,6 +234,39 @@ Open `reports/lstm/forecast_explorer.html` locally to step through 30 days
 of memory updates for any of the 24 series on seven selected dates. The
 explorer and the model weights in `models/lstm/vacancies.pt` stay local.
 
+### Run the published models
+
+The default FastAPI forecast comes from the validation-selected ensemble.
+The three trained components and their weights are included in Git.
+
+| File | Weight in the final forecast |
+|---|---:|
+| [Improved Random Forest](models/random_forest/rf_plus.joblib) | 50% |
+| [Improved LSTM, seed 42](models/lstm/lstm_plus_42.pt) | 25% |
+| [Improved LSTM, seed 43](models/lstm/lstm_plus_43.pt) | 25% |
+
+Use a trusted checkout. The [ensemble metadata](models/ensemble/metadata.json)
+records the architecture, versions and checksums. The ensemble averages the
+predictions in code and needs no fourth binary. The original comparison
+checkpoints stay local.
+
+To reproduce the 24 next-day estimates without retraining, install the base
+and [CPU PyTorch dependencies](#lstm-forecasts) above, then run just the
+command for your OS from the repository root.
+
+```bash
+bash scripts/local.sh python -m src.forecasting.ensemble.predict --selected-only
+```
+
+```powershell
+& $python -m src.forecasting.ensemble.predict --selected-only
+```
+
+This reads the bundled daily counts, verifies the selected files and prints
+the forecasts. It leaves the [five-model report](reports/ensemble/next_day.csv)
+used by FastAPI unchanged. The full training commands below overwrite local
+copies of trained files and generated reports.
+
 ### Combined forecasts using posting history
 
 Run the following after the original Random Forest and LSTM steps. These
@@ -269,7 +308,7 @@ contains the combined prediction. Actual values for that date are unavailable.
 ## FastAPI backend
 
 Follow the [backend guide](backend/README.md) for Linux and Windows commands,
-the two required local data files and Android Studio connection settings.
+the bundled data files and Android Studio connection settings.
 With dependencies and the aggregate data in place, start the server from the
 repository root.
 
