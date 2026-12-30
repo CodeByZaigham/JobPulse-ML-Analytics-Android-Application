@@ -125,7 +125,7 @@ def load_snapshot(root: Path) -> Snapshot:
     model = json.loads(read("models/ensemble/metadata.json"))
     require(model["selected"] == "enriched_mean" and model["components"] == ["rf_plus", "lstm_plus"],
             "Recheck model mapping for this export")
-    panel = pd.read_parquet(BytesIO(read("data/processed/demand_daily.parquet")),
+    panel = pd.read_parquet(BytesIO(read("data/processed/forecasts/ensemble/demand_counts.parquet")),
                             columns=[*KEYS, "postings", "vacancies"]).sort_values(KEYS)
     test = pd.read_parquet(BytesIO(read("data/processed/forecasts/ensemble/test.parquet")))
     test = test.rename(columns={"selected": "ensemble"}).sort_values(KEYS)

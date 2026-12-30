@@ -54,6 +54,10 @@ def run():
         np.testing.assert_allclose(predictions.loc[ix], day.loc[keys, predictions.columns],
                                    rtol=1e-5, atol=1e-3)
     rows = record(test, predictions, OUTPUT, REPORT, "test")
+    # Publish only the two counts and the market/date keys needed by the API.
+    # The wider local panel also contains salaries and lagged salary values.
+    daily[[*KEYS, "postings", "vacancies"]].to_parquet(
+        OUTPUT / "demand_counts.parquet", index=False, compression="zstd")
     intervals = pd.DataFrame([r for name in ORIGINAL for r in paired(rows, name)])
     intervals.to_csv(REPORT / "paired.csv", index=False)
     monthly = [{"month": month, "model": name, **metrics(group.vacancies, group[name])}

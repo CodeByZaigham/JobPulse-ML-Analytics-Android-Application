@@ -2,7 +2,14 @@
 data/raw/*
 !data/raw/.gitkeep
 data/interim/
-data/processed/
+# Only the two aggregate inputs used by the API are published.
+data/processed/*
+!data/processed/forecasts/
+data/processed/forecasts/*
+!data/processed/forecasts/ensemble/
+data/processed/forecasts/ensemble/*
+!data/processed/forecasts/ensemble/demand_counts.parquet
+!data/processed/forecasts/ensemble/test.parquet
 
 __pycache__/
 *.py[cod]
@@ -20,11 +27,12 @@ reports/data_quality/suspicious_salaries.csv
 # Project-local Python, caches and temporary files
 .jobpulse/
 
-# Locally trained estimators and per-row backtest predictions
+# Keep comparison checkpoints local. Publish only the three selected estimators.
 models/random_forest/*.joblib
-
-# Trained models stay on the project drive
+!models/random_forest/rf_plus.joblib
 models/lstm/*.pt
+!models/lstm/lstm_plus_42.pt
+!models/lstm/lstm_plus_43.pt
 models/ensemble/*.pt
 models/ensemble/*.joblib
 

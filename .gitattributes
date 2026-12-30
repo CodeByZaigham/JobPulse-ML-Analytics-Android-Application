@@ -1,0 +1,6 @@
+models/**/*.joblib binary
+models/**/*.pt binary
+data/processed/forecasts/ensemble/*.parquet binary
+# Selection and comparison checksums cover the exact bytes of these files.
+reports/ensemble/validation.csv text eol=lf
+models/**/metadata.json text eol=lf

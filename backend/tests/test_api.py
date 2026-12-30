@@ -1,4 +1,4 @@
-"""Exercise the actual ASGI routes with a tiny export, plus the local full data if present."""
+"""Exercise the actual ASGI routes with a tiny export and the bundled aggregate files."""
 import json
 from contextlib import asynccontextmanager
 
@@ -17,7 +17,7 @@ from src.forecasting.metrics import scores
 
 pytestmark = pytest.mark.anyio
 V1 = "/api/v1"
-PANEL = "data/processed/demand_daily.parquet"
+PANEL = "data/processed/forecasts/ensemble/demand_counts.parquet"
 TEST = "data/processed/forecasts/ensemble/test.parquet"
 
 
@@ -226,9 +226,12 @@ def test_reject_inconsistent_exports(tmp_path, issue):
         load_snapshot(root)
 
 
-@pytest.mark.skipif(not ((ROOT / PANEL).exists() and (ROOT / TEST).exists()),
-                    reason="Full integration check requires the two local aggregate Parquet files")
 async def test_full_export():
+    assert set(pd.read_parquet(ROOT / PANEL)) == {
+        "segment_type", "segment", "date", "postings", "vacancies"}
+    assert set(pd.read_parquet(ROOT / TEST)) == {
+        "segment_type", "segment", "date", "vacancies", "random_forest", "lstm",
+        "rf_plus", "lstm_plus", "selected"}
     async with client_for(ROOT) as real:
         dashboard = await get(real, "/dashboard")
         assert dashboard["postings"] == 2549649 and dashboard["vacancies"] == 3900059
