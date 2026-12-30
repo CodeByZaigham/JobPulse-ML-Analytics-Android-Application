@@ -5,7 +5,7 @@ import pytest
 torch = pytest.importorskip("torch", reason="Ensemble uses the optional LSTM environment")
 
 from src.forecasting import random_forest
-from src.forecasting.data import windows
+from src.forecasting.data import KEYS, windows
 from src.forecasting.ensemble import OUTPUT, REPORT, predict
 from src.forecasting.ensemble.evaluate import paired
 from src.forecasting.ensemble.features import ADS, NATIONAL, attach, enrich
@@ -17,7 +17,8 @@ from src.forecasting.lstm.train import configure
 from src.forecasting.metrics import metrics
 
 
-def test_published_checkpoints_match_api_without_comparison_models(monkeypatch):
+@pytest.fixture
+def published_models(monkeypatch):
     def unexpected():
         pytest.fail("Selected forecast must not load comparison models")
 
@@ -26,14 +27,33 @@ def test_published_checkpoints_match_api_without_comparison_models(monkeypatch):
     models, meta = predict.load(selected_only=True)
     assert set(models) == {"rf_plus", "lstm_plus"}
     assert len(models["lstm_plus"]) == 2
-    panel = pd.read_parquet(OUTPUT / "demand_counts.parquet")
+    return pd.read_parquet(OUTPUT / "demand_counts.parquet"), models, meta
+
+
+def test_published_checkpoints_match_api_without_comparison_models(published_models):
+    panel, models, meta = published_models
     result = next_day(panel, models, meta)
     published = pd.read_csv(REPORT / "next_day.csv", parse_dates=["date"])
-    keys = ["segment_type", "segment", "date"]
-    combined = result.merge(published, on=keys, validate="one_to_one", suffixes=("", "_api"))
+    combined = result.merge(published, on=KEYS, validate="one_to_one", suffixes=("", "_api"))
     assert len(combined) == len(result) == len(published) == 24
     for name in ("rf_plus", "lstm_plus", "selected"):
         np.testing.assert_allclose(combined[name], combined[name + "_api"], atol=1e-3, rtol=1e-5)
+
+
+def test_published_checkpoints_replay_api_history(published_models):
+    """A fresh clone has only aggregate counts and the selected checkpoints."""
+    panel, models, meta = published_models
+    history = windows(panel)
+    test = history.loc[history.date > pd.Timestamp(meta["refit_through"])]
+    inputs = attach(test, panel)
+    result = forecasts(inputs, models, meta)
+    saved = pd.read_parquet(OUTPUT / "test.parquet")
+    replay = pd.concat([inputs[[*KEYS, "vacancies"]], result], axis=1)
+    pairs = replay.merge(saved, on=KEYS, validate="one_to_one", suffixes=("", "_api"))
+    assert len(pairs) == len(replay) == len(saved) == 3672
+    np.testing.assert_array_equal(pairs.vacancies, pairs.vacancies_api)
+    for name in ("rf_plus", "lstm_plus", "selected"):
+        np.testing.assert_allclose(pairs[name], pairs[name + "_api"], atol=1e-3, rtol=1e-5)
 
 
 @pytest.fixture

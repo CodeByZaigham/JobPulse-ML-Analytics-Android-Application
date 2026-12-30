@@ -2,7 +2,7 @@
 
 JobPulse is a university Big Data project exploring Canada Job Bank postings and forecasting daily hiring demand. It covers data quality, cleaning, feature engineering, exploratory analysis, four forecasting baselines, Random Forest and LSTM. A read-only FastAPI backend serves the analytics and forecasts. The native Kotlin Android client remains future work.
 
-[Linux setup](#reproduce-on-linux) · [Windows PowerShell setup](#reproduce-on-windows) · [Forecasting](#forecast-daily-vacancies) · [FastAPI](#fastapi-backend)
+[Run the published models](#run-the-published-models) · [Linux setup](#reproduce-on-linux) · [Windows PowerShell setup](#reproduce-on-windows) · [Forecasting](#forecast-daily-vacancies) · [FastAPI](#fastapi-backend)
 
 **Running the app backend?** A fresh clone includes the [FastAPI inputs](data/README.md)
 and the [three final model files](#run-the-published-models). Follow the
@@ -32,6 +32,7 @@ The local CSV covers **January 1, 2024 through November 30, 2026**. The pipeline
 - October 2024 alone accounts for 50,143 duplicate-content removals. A match means all fields except the ID were identical. Without employer identifiers we cannot tell whether every such match represented the same underlying job.
 - The two largest daily vacancy counts occurred July 1, 2026 (13,200) and October 31, 2026 (20,891). On July 1, 120 postings each advertised 100 vacancies. On October 31, external Québec postings titled “harvesting labourers” accounted for 14,010 openings. Both days remain in the data. Large batches can dominate forecasting errors and may reflect publication timing.
 - The province view excludes 706 postings with missing province. Occupation totals include these postings. The views overlap and must be analysed separately.
+- The [salary rule](docs/data_dictionary.md#salary-periods) leaves 307 previously estimated pay periods unresolved because multiple periods fit. All 307 postings still count toward demand. Salary values are excluded from the vacancy models.
 
 ## Reproduce on Linux
 
@@ -193,7 +194,8 @@ next-day forecasts. Mean absolute error was **81.93 vacancies** for LSTM and
 **82.36** for Random Forest. The difference is too small to establish a
 reliable lead. Both models struggled with large, infrequent hiring batches.
 
-Run the Random Forest steps above first to generate the validation and test
+For a fresh clone with the trained files, skip to [Run the published models](#run-the-published-models).
+For retraining, run the Random Forest steps above first to generate the validation and test
 forecasts used for comparison. Install the optional CPU packages separately
 so the PyTorch index is only used for the additional dependencies. The base
 lock file supplies version constraints for this step.
@@ -250,27 +252,47 @@ records the architecture, versions and checksums. The ensemble averages the
 predictions in code and needs no fourth binary. The original comparison
 checkpoints stay local.
 
-To reproduce the 24 next-day estimates without retraining, install the base
-and [CPU PyTorch dependencies](#lstm-forecasts) above, then run just the
-command for your OS from the repository root.
+To run the saved models, start in the repository root with `uv` available.
+Skip the raw CSV, pipeline and training steps. If you only need the API, use
+the [backend quick start](backend/README.md#start-locally) and skip PyTorch.
+
+**Linux** — run the first two commands only when creating a new environment.
 
 ```bash
+bash scripts/local.sh uv python install 3.12.16 --no-bin
+bash scripts/local.sh uv venv --python 3.12.16 --managed-python .venv
+bash scripts/local.sh uv pip install --python .venv/bin/python --only-binary :all: -r requirements-py312.lock
+bash scripts/local.sh uv pip install --python .venv/bin/python --only-binary :all: --index https://download.pytorch.org/whl/cpu -r requirements-lstm-py312.lock -c requirements-py312.lock
+bash scripts/local.sh uv pip check
 bash scripts/local.sh python -m src.forecasting.ensemble.predict --selected-only
+bash scripts/local.sh python -m pytest -q tests/test_ensemble.py -k published
 ```
+
+**Windows PowerShell** — complete steps 1 and 2 of [Windows setup](#reproduce-on-windows)
+once. Repeat step 1 in each new PowerShell window before running these commands.
 
 ```powershell
+uv pip install --python $python --only-binary ':all:' --index https://download.pytorch.org/whl/cpu -r requirements-lstm-py312.lock -c requirements-py312.lock
+uv pip check --python $python
 & $python -m src.forecasting.ensemble.predict --selected-only
+& $python -m pytest -q tests/test_ensemble.py -k published
 ```
 
-This reads the bundled daily counts, verifies the selected files and prints
-the forecasts. It leaves the [five-model report](reports/ensemble/next_day.csv)
-used by FastAPI unchanged. The full training commands below overwrite local
-copies of trained files and generated reports.
+Expect 24 rows for December 1, 2026 and two passing tests. The tests compare
+the updated forest, the LSTM pair and their average against the API's 3,672
+historical rows and 24 next-day estimates. The combined forecast is the
+`selected` column.
+
+Keep `--selected-only` on a fresh clone. It verifies the three files and leaves
+the [five-model report](reports/ensemble/next_day.csv) unchanged. Running without
+that flag also requires the original comparison checkpoints (`model.joblib` and
+`vacancies.pt`) and the full demand panel from the training workflow.
 
 ### Combined forecasts using posting history
 
 Run the following after the original Random Forest and LSTM steps. These
-commands keep the previous checkpoints and scores intact. Both updated models
+commands replace local copies of the updated model files and reports. They
+preserve the original comparison checkpoints and scores. Both updated models
 require the number of ads and vacancies through yesterday for all 24 markets.
 The national posting counts come from the occupation view to avoid counting
 openings twice. Only the 30 days preceding the forecast are used.

@@ -1,4 +1,4 @@
-# Optional Linux CPU dependencies for the LSTM. Install alongside requirements-py312.lock.
+# Optional Linux and Windows CPU dependencies for the LSTM. Install alongside requirements-py312.lock.
 filelock==4.6.1
 fsspec==2026.9.0
 jinja2==3.1.6
